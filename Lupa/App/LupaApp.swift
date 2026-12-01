@@ -87,6 +87,12 @@ struct LegroomApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         MoveToApplications.offerIfNeeded()
+        StarPrompt.showIfDue()
+    }
+
+    /// Also when the app comes back after days in the menu bar.
+    func applicationDidBecomeActive(_ notification: Notification) {
+        StarPrompt.showIfDue()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

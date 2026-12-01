@@ -24,6 +24,7 @@ import SwiftUI
 ///   --nowait               captures after --delay even with a scan in progress
 ///   --hover <x,y>          moves the cursor to that point in the window before capturing
 ///   --verbose              logs each round of readings to stderr, and when they start and stop
+///   --star-prompt          shows the GitHub star request now (normally once a day from the second day)
 ///   --collapsed            Cleanup opens with every group closed, so a screenshot shows no file paths
 enum DebugLaunch {
     static let verbose = CommandLine.arguments.contains("--verbose")

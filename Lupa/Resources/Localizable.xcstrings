@@ -2006,6 +2006,16 @@
         }
       }
     },
+    "Enjoying Legroom?": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está gostando do Legroom?"
+          }
+        }
+      }
+    },
     "Enterprise": {
       "localizations": {
         "pt-BR": {
@@ -2378,6 +2388,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quanto cada app pesa de verdade e quais você não abre há tempos."
+          }
+        }
+      }
+    },
+    "I Already Did": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já dei"
           }
         }
       }
@@ -2773,6 +2793,16 @@
     },
     "Legroom": {
       "shouldTranslate": false
+    },
+    "Legroom is free and open source. A star on GitHub helps more people find it.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Legroom é gratuito e de código aberto. Uma estrela no GitHub ajuda mais gente a encontrá-lo."
+          }
+        }
+      }
     },
     "Legroom is open on Cleanup. Hold the button to scan.": {
       "localizations": {
@@ -4566,6 +4596,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Algumas pastas não puderam ser lidas"
+          }
+        }
+      }
+    },
+    "Star on GitHub": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dar estrela no GitHub"
           }
         }
       }
