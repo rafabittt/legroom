@@ -28,6 +28,21 @@ Most Mac "cleaners" are subscriptions wrapped in scare tactics: red warnings, a 
 - **Everything is explained.** Each item shows its full path, size on disk, logical size, dates and, for well-known folders, what it is and whether it's safe to remove.
 - **No accounts, no telemetry, no subscription.** The only network request is the optional speed test, and only when you click it.
 
+## How it compares
+
+| | Legroom | Typical paid "cleaner" | Disk-map-only tools |
+|---|---|---|---|
+| Price | Free, MIT | Subscription | Paid or free |
+| Open source | ✓ | — | — |
+| Treemap of your disk | ✓ | — | ✓ |
+| Complete app uninstall (leftovers found by bundle ID) | ✓ | ✓ | — |
+| Everything goes to the Trash (nothing permanent) | ✓ | — | — |
+| Runs nothing on its own | ✓ | — | ✓ |
+| No account, no telemetry | ✓ | — | ✓ |
+| Explains each item before you remove it | ✓ | — | — |
+
+Looking for a free alternative to CleanMyMac, DaisyDisk or AppCleaner? Legroom covers all three jobs in one app, and you can read every rule it uses.
+
 ## Features
 
 | | |
