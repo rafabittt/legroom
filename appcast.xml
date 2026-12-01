@@ -6,6 +6,24 @@
     <description>Legroom updates</description>
     <language>en</language>
     <item>
+      <title>Legroom 1.0.6</title>
+      <pubDate>Tue, 01 Dec 2026 12:01:39 GMT</pubDate>
+      <sparkle:version>17</sparkle:version>
+      <sparkle:shortVersionString>1.0.6</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/rafabittt/legroom/releases/tag/v1.0.6</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h3>Legroom 1.0.6</h3>
+<ul>
+<li><b>Clearer screens.</b> The Home screen shows every area at a glance, and each screen says which folders it looks in.</li>
+<li><b>Safer cleanup.</b> Legroom refuses to move system folders, your home folder or a volume to the Trash, and checks that each item is still there and did not turn into a link since the scan.</li>
+<li><b>Safer system checks.</b> The commands Legroom runs to read your Mac's status now have time limits and a minimal setup, and app signatures are checked more strictly.</li>
+<li><b>Better accessibility.</b> Icon buttons have labels and tooltips, and animations respect Reduce Motion.</li>
+<li><b>Updates are verified</b> before they are unpacked.</li>
+</ul>
+]]></description>
+      <enclosure url="https://github.com/rafabittt/legroom/releases/download/v1.0.6/Legroom-1.0.6.dmg" length="5418942" type="application/octet-stream" sparkle:edSignature="Qus9WAPt7SJKARvw/5xzYYObO2jvf9l6Kcew2oLVogZQp6YplxU0qplpDdeMhxQaG5HcmMpv0ONhi8a+KFjrAQ=="/>
+    </item>
+    <item>
       <title>Legroom 1.0.5</title>
       <pubDate>Mon, 23 Nov 2026 14:28:42 GMT</pubDate>
       <sparkle:version>16</sparkle:version>
