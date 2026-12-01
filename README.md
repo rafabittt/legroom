@@ -16,6 +16,15 @@
 </p>
 
 <p align="center">
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/rafabittt/legroom?label=release" alt="Latest release"></a>
+  <a href="../../releases"><img src="https://img.shields.io/github/downloads/rafabittt/legroom/total?label=downloads" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/rafabittt/legroom" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-blue" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Swift-SwiftUI-orange" alt="Swift and SwiftUI">
+  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/rafabittt/legroom?style=social" alt="GitHub stars"></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/overview.png" width="860" alt="Legroom Overview">
 </p>
 
