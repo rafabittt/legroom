@@ -10,10 +10,13 @@ struct VolumeHeaderView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(state.selectedSource?.label ?? v.name)
                         .font(.system(size: 24, weight: .semibold)).tracking(-0.5)
-                    Text(state.selectedSource?.url.path ?? v.url.path)
-                        .font(.system(size: 12, design: .monospaced))
-                        .foregroundStyle(.muted)
-                        .lineLimit(1).truncationMode(.middle)
+                    let path = state.selectedSource?.url.path ?? v.url.path
+                    if path != "/" {
+                        Text(path)
+                            .font(.system(size: 12, design: .monospaced))
+                            .foregroundStyle(.muted)
+                            .lineLimit(1).truncationMode(.middle)
+                    }
                     Spacer()
                     Text("\(Format.bytes(v.usedCapacity)) of \(Format.bytes(v.totalCapacity)) in use")
                         .font(.system(size: 12, weight: .medium)).monospacedDigit()

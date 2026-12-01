@@ -45,7 +45,7 @@ enum Thermal {
 
     private static let temperatureEvent: Int64 = 15   // kIOHIDEventTypeTemperature
 
-    nonisolated(unsafe) private static let api: API? = {
+    private static let api: API? = {
         guard let h = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW),
               let c = dlsym(h, "IOHIDEventSystemClientCreate"),
               let m = dlsym(h, "IOHIDEventSystemClientSetMatching"),

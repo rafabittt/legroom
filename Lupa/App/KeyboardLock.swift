@@ -219,8 +219,7 @@ struct KeyboardLockButton: View {
     var body: some View {
         Group {
             if iconOnly {
-                RoundIconButton(systemImage: lock.isLocked ? "lock.open" : "keyboard") { lock.toggle() }
-                    .accessibilityLabel(lock.isLocked ? Text("Unlock Keyboard") : Text("Lock Keyboard"))
+                RoundIconButton(systemImage: lock.isLocked ? "lock.open" : "keyboard", label: lock.isLocked ? String(localized: "Unlock Keyboard") : String(localized: "Lock Keyboard")) { lock.toggle() }
             } else {
                 PillButton(title: lock.isLocked ? String(localized: "Unlock Keyboard") : String(localized: "Lock Keyboard"),
                            systemImage: lock.isLocked ? "lock.open" : "keyboard",

@@ -181,12 +181,10 @@ final class AppState {
             if !isScanning, let node = rootNode?.node(atPath: url.path) { reused.append(node) } else { toScan.append(url) }
         }
 
-        weak var weakSelf = self
+        weak let weakSelf = self
         let group = DispatchGroup()
         let limit = DispatchSemaphore(value: 4)
-        let lock = NSLock()
-        var perScope: [String: ScanProgress] = [:]
-        var scanned: [FileNode] = []
+        let shared = GoalScanShared()
 
         for url in toScan {
             group.enter()
@@ -195,29 +193,19 @@ final class AppState {
                 defer { limit.signal(); group.leave() }
                 if token.isCancelled { return }
                 let scanner = FTSScanner(root: url, token: token) { p in
-                    lock.lock(); perScope[url.path] = p
-                    let total = perScope.values.reduce(ScanProgress()) { acc, x in
-                        var a = acc
-                        a.files += x.files; a.directories += x.directories
-                        a.allocatedBytes += x.allocatedBytes; a.deniedDirectories += x.deniedDirectories
-                        a.currentPath = p.currentPath
-                        return a
-                    }
-                    lock.unlock()
+                    let total = shared.update(scope: url.path, with: p)
                     DispatchQueue.main.async {
                         guard let self = weakSelf, self.goalTokens[g] === token else { return }
                         self.goalProgress[g] = total
                     }
                 }
-                if let node = try? scanner.run() {
-                    lock.lock(); scanned.append(node); lock.unlock()
-                }
+                if let node = try? scanner.run() { shared.add(node) }
             }
         }
         group.notify(queue: .main) {
             guard let self = weakSelf, self.goalTokens[g] === token, !token.isCancelled else { return }
             let order = scopes.map(\.path)
-            let roots = (reused + scanned).sorted { (order.firstIndex(of: $0.path) ?? 0) < (order.firstIndex(of: $1.path) ?? 0) }
+            let roots = (reused + shared.nodes).sorted { (order.firstIndex(of: $0.path) ?? 0) < (order.firstIndex(of: $1.path) ?? 0) }
             self.goalResults[g] = GoalResult(roots: roots, duration: Date().timeIntervalSince(started), finished: Date())
             self.goalScanning.remove(g)
             self.goalTokens[g] = nil
@@ -267,15 +255,17 @@ final class AppState {
                 let byMem = ProcessInfoRow.top(byCPU: false)
                 let totals = NetworkMonitor.systemTotals()
                 let thermal = Thermal.read()
-                await MainActor.run {
-                    self?.topByCPU = byCPU; self?.topByMemory = byMem
-                    if self?.thermal != thermal { self?.thermal = thermal }
-                    if let totals { self?.netTotals = NetTotals(received: totals.received, sent: totals.sent) }
-                }
+                await self?.applyReadings(byCPU: byCPU, byMemory: byMem, thermal: thermal, totals: totals)
             }
         }
         metricsTicks += 1
         WidgetBridge.publish(self, .metrics)
+    }
+
+    private func applyReadings(byCPU: [ProcessInfoRow], byMemory: [ProcessInfoRow], thermal: ThermalReading, totals: (received: UInt64, sent: UInt64)?) {
+        topByCPU = byCPU; topByMemory = byMemory
+        if self.thermal != thermal { self.thermal = thermal }
+        if let totals { netTotals = NetTotals(received: totals.received, sent: totals.sent) }
     }
 
     // MARK: Reading cadence (shared)
@@ -355,15 +345,23 @@ final class AppState {
         let started = Date()
         Task.detached(priority: .userInitiated) { [weak self] in
             let report = SecurityCheck.run()
-            await MainActor.run {
-                guard let self else { return }
-                self.securityReport = report
-                self.securityTurnedOff = []
-                self.goalScanning.remove(.security)
-                self.goalSummary[.security] = Self.securitySummary(report)
-                Trail.note("check-up: \(report.startup.count) startup items, \(report.reviewCount) to review, \(report.defensesOff.count) defenses off, in \(Format.seconds(Date().timeIntervalSince(started)))")
-            }
+            await self?.finishSecurityCheck(report, started: started)
         }
+    }
+
+    private func finishSecurityCheck(_ report: SecurityReport, started: Date) {
+        securityReport = report
+        securityTurnedOff = []
+        goalScanning.remove(.security)
+        goalSummary[.security] = Self.securitySummary(report)
+        Trail.note("check-up: \(report.startup.count) startup items, \(report.reviewCount) to review, \(report.defensesOff.count) defenses off, in \(Format.seconds(Date().timeIntervalSince(started)))")
+    }
+
+    private func showLeftovers(_ found: [Leftover], planID: UUID) {
+        guard pendingUninstall?.id == planID else { return }
+        pendingUninstall?.leftovers = found
+        pendingUninstall?.selected = Set(found.filter(\.suggested).map(\.id))
+        pendingUninstall?.searching = false
     }
 
     static func securitySummary(_ r: SecurityReport) -> String {
@@ -440,7 +438,7 @@ final class AppState {
         restoreToken = nil
         restoringMap = false
 
-        weak var weakSelf = self
+        weak let weakSelf = self
         scanTask = Task.detached(priority: .userInitiated) {
             let scanner = FTSScanner(root: url, token: token) { p in
                 Task { @MainActor in
@@ -548,7 +546,7 @@ final class AppState {
         restoreToken = token
         let started = Date()
         Trail.note("opening saved scan from \(info.date)")
-        weak var weakSelf = self
+        weak let weakSelf = self
         Task.detached(priority: .userInitiated) {
             let root = try? MapStore.load(info)
             await MainActor.run {
@@ -671,12 +669,7 @@ final class AppState {
         let planID = plan.id
         Task.detached(priority: .userInitiated) { [weak self] in
             let found = AppLeftovers.find(for: urls)
-            await MainActor.run {
-                guard let self, self.pendingUninstall?.id == planID else { return }
-                self.pendingUninstall?.leftovers = found
-                self.pendingUninstall?.selected = Set(found.filter(\.suggested).map(\.id))
-                self.pendingUninstall?.searching = false
-            }
+            await self?.showLeftovers(found, planID: planID)
         }
     }
 
@@ -736,6 +729,13 @@ final class AppState {
         }
 
         for item in items {
+            if let refusal = TrashGuard.refusal(for: item.url, wasLink: item.node?.isSymlink) {
+                Trail.note("refused to move \(item.url.path): \(refusal)")
+                failures.append(refusal == .protected
+                    ? String(localized: "\(item.label): this folder belongs to macOS or holds your files, so Legroom never moves it.")
+                    : String(localized: "\(item.label): it changed since the scan. Scan again and check it."))
+                continue
+            }
             do {
                 try FileManager.default.trashItem(at: item.url, resultingItemURL: nil)
                 done(item)
@@ -818,4 +818,27 @@ final class AppState {
             startScan()
         }
     }
+}
+
+/// Progress and results of a goal scan's parallel scopes, behind one lock
+/// (the scanners report from several threads at once).
+private final class GoalScanShared: @unchecked Sendable {
+    private let lock = NSLock()
+    private var perScope: [String: ScanProgress] = [:]
+    private var scanned: [FileNode] = []
+
+    /// Records one scope's progress and returns the total across scopes.
+    func update(scope: String, with p: ScanProgress) -> ScanProgress {
+        lock.lock(); defer { lock.unlock() }
+        perScope[scope] = p
+        var total = perScope.values.reduce(into: ScanProgress()) { a, x in
+            a.files += x.files; a.directories += x.directories
+            a.allocatedBytes += x.allocatedBytes; a.deniedDirectories += x.deniedDirectories
+        }
+        total.currentPath = p.currentPath
+        return total
+    }
+
+    func add(_ node: FileNode) { lock.lock(); scanned.append(node); lock.unlock() }
+    var nodes: [FileNode] { lock.lock(); defer { lock.unlock() }; return scanned }
 }

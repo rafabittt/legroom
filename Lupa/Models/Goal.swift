@@ -39,7 +39,7 @@ enum Goal: String, Hashable, CaseIterable, Identifiable {
     /// The one-line promise of what this view delivers.
     var promise: String {
         switch self {
-        case .home: return String(localized: "At a glance: disk, memory, processor, network, and what Legroom has freed.")
+        case .home: return String(localized: "Disk, memory, processor, network, and what Legroom has freed.")
         case .map: return String(localized: "See the whole disk at once and dive into what takes up space.")
         case .cleanup: return String(localized: "Caches, logs, and tool leftovers your Mac recreates on its own. You choose what goes to the Trash.")
         case .large: return String(localized: "Large files you haven't opened in months. Decide what goes to the Trash.")

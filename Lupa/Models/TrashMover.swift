@@ -30,7 +30,9 @@ enum TrashMover {
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
             let p = Process()
             p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+            // the paths go in as arguments (argv), never inside the script text, so no file name can change the script
             p.arguments = ["-e", script] + urls.map(\.path)
+            p.environment = SystemTool.environment
             p.standardOutput = FileHandle.nullDevice
             let err = Pipe()
             p.standardError = err

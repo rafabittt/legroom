@@ -316,6 +316,22 @@
       },
       "shouldTranslate": false
     },
+    "%@, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        }
+      }
+    },
     "%@. Hottest point: %@. Up to about 95 °C under load is normal for M chips.": {
       "localizations": {
         "en": {
@@ -342,12 +358,32 @@
         }
       }
     },
+    "%@: it changed since the scan. Scan again and check it.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: mudou desde a leitura. Leia de novo e confira."
+          }
+        }
+      }
+    },
     "%@: needs an administrator password, and the operation was canceled or not authorized.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "%@: precisa da senha de administrador, e a operação foi cancelada ou não foi autorizada."
+          }
+        }
+      }
+    },
+    "%@: this folder belongs to macOS or holds your files, so Legroom never moves it.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: esta pasta é do macOS ou guarda seus arquivos, então o Legroom nunca a move."
           }
         }
       }
@@ -1020,16 +1056,6 @@
         }
       }
     },
-    "At a glance: disk, memory, processor, network, and what Legroom has freed.": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Status geral: disco, memória, processador, rede e o que o Legroom já liberou."
-          }
-        }
-      }
-    },
     "At every user's login": {
       "localizations": {
         "pt-BR": {
@@ -1442,6 +1468,16 @@
         }
       }
     },
+    "Close": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechar"
+          }
+        }
+      }
+    },
     "Close (Esc)": {
       "localizations": {
         "pt-BR": {
@@ -1777,6 +1813,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Disco saudável"
+          }
+        }
+      }
+    },
+    "Disk, memory, processor, network, and what Legroom has freed.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disco, memória, processador, rede e o que o Legroom já liberou."
           }
         }
       }
@@ -2962,6 +3008,26 @@
         }
       }
     },
+    "Looks in %lld folders": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procura em %lld pastas"
+          }
+        }
+      }
+    },
+    "Looks in 1 folder": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procura em 1 pasta"
+          }
+        }
+      }
+    },
     "Loosen the size or age filter to see more items.": {
       "localizations": {
         "pt-BR": {
@@ -3709,6 +3775,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abre o Legroom numa tela. Só abre: nada é lido até você começar."
+          }
+        }
+      }
+    },
+    "Opens this screen": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre esta tela"
           }
         }
       }
@@ -5905,6 +5981,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "uso normal"
+          }
+        }
+      }
+    },
+    "not checked yet": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ainda não verificado"
           }
         }
       }

@@ -47,5 +47,7 @@
 	<string>https://raw.githubusercontent.com/rafabittt/legroom/main/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>NflgF7VNoNBnvw7rPgAZHFKjIpDc9lGa1Z9uuZGtP0w=</string>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 </dict>
 </plist>

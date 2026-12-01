@@ -143,7 +143,7 @@ private struct ExpandedOverlay: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Spacer()
-                    RoundIconButton(systemImage: "xmark") { close() }
+                    RoundIconButton(systemImage: "xmark", label: String(localized: "Close")) { close() }
                         .keyboardShortcut(.cancelAction)
                         .help("Close (Esc)")
                 }
@@ -420,7 +420,6 @@ private struct MemoryDetail: View {
     @Environment(AppState.self) private var state
     @Environment(\.colorScheme) private var scheme
     var body: some View {
-        let dark = scheme == .dark
         VStack(alignment: .leading, spacing: 16) {
             Text("Memory").font(.system(size: 17, weight: .semibold)).tracking(-0.3)
             if let m = state.memory {
@@ -702,21 +701,14 @@ private struct ThroughputTile: View {
 
 private struct GoalsSummaryCard: View {
     @Environment(AppState.self) private var state
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .leading), count: 3)
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             CardTitle(symbol: "list.bullet.rectangle", title: String(localized: "Goals"))
-            HStack(spacing: 0) {
-                ForEach(Goal.scanning) { g in
-                    HStack(spacing: 10) {
-                        GoalIcon(goal: g, size: 24)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(g.title).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
-                            Text(status(g)).font(.system(size: 11)).foregroundStyle(.muted).monospacedDigit().lineLimit(1)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.vertical, 4)
-                    if g != Goal.scanning.last { Divider().frame(height: 28).padding(.horizontal, 12) }
+            // three columns, so every name and status fits (five in a row cut them off), and each opens its screen
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
+                ForEach(Goal.sidebar) { g in
+                    GoalSummaryRow(goal: g, status: status(g)) { state.selectGoal(g) }
                 }
             }
         }
@@ -734,6 +726,36 @@ private struct GoalsSummaryCard: View {
             return state.savedMap.map { Format.bytes($0.allocatedSize) } ?? String(localized: "not scanned yet")
         }
         if state.goalScanning.contains(g) { return String(localized: "scanning…") }
+        if g == .security { return state.goalSummary[.security] ?? String(localized: "not checked yet") }
         return state.goalStatus(g) ?? (state.goalResults[g] == nil ? String(localized: "not scanned yet") : String(localized: "scanned"))
+    }
+}
+
+/// One goal in the Overview's Goals card: icon, name and where it stands. Opens that screen.
+private struct GoalSummaryRow: View {
+    let goal: Goal
+    let status: String
+    let open: () -> Void
+    @State private var hover = false
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 10) {
+                GoalIcon(goal: goal, size: 26)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(goal.title).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
+                    Text(status).font(.system(size: 11)).foregroundStyle(.muted).monospacedDigit().lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.faint).opacity(hover ? 1 : 0)
+            }
+            .padding(.horizontal, 8).padding(.vertical, 7)
+            .background(RoundedRectangle(cornerRadius: Theme.cornerM, style: .continuous).fill(Color.primary.opacity(hover ? 0.05 : 0)))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.cornerM, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
+        .accessibilityLabel(Text("\(goal.title), \(status)"))
+        .accessibilityHint(Text("Opens this screen"))
     }
 }

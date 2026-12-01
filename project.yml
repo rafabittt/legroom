@@ -41,6 +41,9 @@ targets:
   Legroom:
     type: application
     platform: macOS
+    # "Legroom" scheme: build, run, archive, and `xcodebuild test` runs the tests below
+    scheme:
+      testTargets: [LegroomTests]
     sources:
       - path: Lupa
     info:
@@ -59,6 +62,8 @@ targets:
         # Sparkle: update feed in the GitHub repo and the public half of the signing key
         SUFeedURL: https://raw.githubusercontent.com/rafabittt/legroom/main/appcast.xml
         SUPublicEDKey: NflgF7VNoNBnvw7rPgAZHFKjIpDc9lGa1Z9uuZGtP0w=
+        # check the update's EdDSA signature before unpacking it, not after
+        SUVerifyUpdateBeforeExtraction: true
         # legroom://resumo (the widget opens the app on the Overview)
         CFBundleURLTypes:
           - CFBundleURLName: com.rafabitt.legroom
@@ -121,3 +126,19 @@ targets:
         ENABLE_APP_SANDBOX: YES
         SKIP_INSTALL: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"
+  # Swift Testing checks for the code that decides what may go to the Trash and how
+  # system tools are run. It compiles those files on its own (no app host needed).
+  LegroomTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests
+      - path: Lupa/Models/TrashGuard.swift
+      - path: Lupa/Models/SystemTool.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rafabitt.legroom.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: NO
+

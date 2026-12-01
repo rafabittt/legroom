@@ -190,6 +190,8 @@ struct GoalScreen: View {
         let result = state.goalResults[goal]
         let scanning = state.goalScanning.contains(goal)
         VStack(spacing: 12) {
+            // before the first scan the empty state below already asks the question
+            if result != nil || scanning {
             GoalHeader(goal: goal) {
                 if let result, !scanning {
                     if result.fromMap {
@@ -206,6 +208,7 @@ struct GoalScreen: View {
                 }
             }
             .padding(.horizontal, 24)
+            }
 
             ZStack(alignment: .bottom) {
                 Group {
@@ -234,8 +237,7 @@ struct GoalScreen: View {
                             }
                             PillButton(title: String(localized: "Scan Now"), systemImage: "arrow.right") { state.runGoal(goal) }
                                 .keyboardShortcut(.defaultAction)
-                            Text(goal.scopes(source: state.selectedSource).map { $0.path.replacingOccurrences(of: NSHomeDirectory(), with: "~") }.joined(separator: " · "))
-                                .font(.system(size: 11)).foregroundStyle(.faint).lineLimit(2).multilineTextAlignment(.center).frame(maxWidth: 640)
+                            ScopesNote(scopes: goal.scopes(source: state.selectedSource))
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -263,6 +265,19 @@ struct GoalScreen: View {
     }
 }
 
+/// Where a goal looks, said in one short line; the folders themselves are in the tooltip
+/// (a wall of paths under the button read as noise).
+struct ScopesNote: View {
+    let scopes: [URL]
+    var body: some View {
+        let list = scopes.map { $0.path.replacingOccurrences(of: NSHomeDirectory(), with: "~") }.joined(separator: "\n")
+        Label(scopes.count == 1 ? String(localized: "Looks in 1 folder") : String(localized: "Looks in \(scopes.count) folders"), systemImage: "folder")
+            .font(.system(size: 11.5)).foregroundStyle(.faint)
+            .help(list)
+            .accessibilityHint(list)
+    }
+}
+
 /// Scan of a goal with no previous result: the goal icon pulsing,
 /// the scopes being scanned, counters rolling.
 struct GoalProgressView: View {
@@ -281,8 +296,7 @@ struct GoalProgressView: View {
             }
             Text(p.currentPath).font(.caption.monospaced()).foregroundStyle(.muted)
                 .lineLimit(1).truncationMode(.middle).frame(maxWidth: 640)
-            Text(goal.scopes(source: state.selectedSource).map { $0.path.replacingOccurrences(of: NSHomeDirectory(), with: "~") }.joined(separator: " · "))
-                .font(.system(size: 11)).foregroundStyle(.faint).lineLimit(2).multilineTextAlignment(.center).frame(maxWidth: 720)
+            ScopesNote(scopes: goal.scopes(source: state.selectedSource))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -315,11 +329,12 @@ struct GoalProgressStrip: View {
 
 struct RefreshButton: View {
     let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hover = false
     @State private var spins = 0.0
     var body: some View {
         Button {
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) { spins += 360 }
+            if !reduceMotion { withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) { spins += 360 } }
             action()
         } label: {
             Image(systemName: "arrow.clockwise").font(.system(size: 12, weight: .semibold))
@@ -333,12 +348,16 @@ struct RefreshButton: View {
         .scaleEffect(hover ? 1.06 : 1)
         .onHover { h in withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) { hover = h } }
         .help("Scan Again")
+        .accessibilityLabel(Text("Scan Again"))
     }
 }
 
 /// Small round button (back) with the same cursor reaction as RefreshButton.
+/// Icon-only round button. `label` names it for VoiceOver and the tooltip
+/// (an icon alone says nothing to someone who can't see it).
 struct RoundIconButton: View {
     let systemImage: String
+    var label: String? = nil
     var disabled = false
     let action: () -> Void
     @State private var hover = false
@@ -346,6 +365,8 @@ struct RoundIconButton: View {
         Button(action: action) {
             Image(systemName: systemImage).font(.system(size: 12, weight: .semibold)).frame(width: 30, height: 30)
         }
+        .accessibilityLabel(label.map { Text($0) } ?? Text(""))
+        .help(label ?? "")
         .buttonStyle(.plain)
         .background(Circle().fill(.regularMaterial))
         .overlay(Circle().strokeBorder(Color.primary.opacity(hover && !disabled ? 0.18 : 0.08), lineWidth: 1))

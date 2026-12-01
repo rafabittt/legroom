@@ -288,7 +288,7 @@ enum SecurityCheck {
         guard let dict = NSDictionary(contentsOf: url) as? [String: Any] else { return nil }
         let label = dict["Label"] as? String ?? url.deletingPathExtension().lastPathComponent
         var args = dict["ProgramArguments"] as? [String] ?? []
-        var program = dict["Program"] as? String ?? args.first
+        let program = dict["Program"] as? String ?? args.first
         if dict["Program"] != nil, args.first == program { args.removeFirst() } else if !args.isEmpty { args.removeFirst() }
         let added = (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate
         let recentDays = added.map { Int(Date().timeIntervalSince($0) / 86_400) }
@@ -387,7 +387,8 @@ enum SecurityCheck {
         if info[kSecCodeInfoIdentifier as String] == nil { return .unsigned }
         let flags = (info[kSecCodeInfoFlags as String] as? UInt32) ?? 0
         if flags & 0x2 != 0 { return .adHoc }   // kSecCodeSignatureAdhoc
-        if SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSCheckAllArchitectures), nil) != errSecSuccess { return .invalid }
+        // strict: also rejects tampered or oddly built files; every architecture, so a clean slice can't hide a bad one
+        if SecStaticCodeCheckValidity(code, Self.strictCheck, nil) != errSecSuccess { return .invalid }
         if satisfies(code, "anchor apple") { return .apple }
         let team = info[kSecCodeInfoTeamIdentifier as String] as? String ?? ""
         var name = team
@@ -403,27 +404,17 @@ enum SecurityCheck {
     private static func satisfies(_ code: SecStaticCode, _ requirement: String) -> Bool {
         var req: SecRequirement?
         guard SecRequirementCreateWithString(requirement as CFString, [], &req) == errSecSuccess, let req else { return false }
-        return SecStaticCodeCheckValidity(code, [], req) == errSecSuccess
+        return SecStaticCodeCheckValidity(code, strictCheck, req) == errSecSuccess
     }
+
+    private static let strictCheck = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSStrictValidate)
 
     // MARK: Helpers
 
     /// Runs a system tool and returns stdout + stderr (empty on failure or timeout).
+    /// Output of a macOS tool (stdout and stderr together; some answer on stderr), or "" if it didn't run.
     static func shell(_ path: String, _ args: [String], timeout: TimeInterval = 10) -> String {
-        guard FileManager.default.isExecutableFile(atPath: path) else { return "" }
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: path)
-        p.arguments = args
-        let pipe = Pipe()
-        p.standardOutput = pipe; p.standardError = pipe
-        do { try p.run() } catch { return "" }
-        var data = Data()
-        let reader = DispatchQueue(label: "legroom.shell")
-        let done = DispatchSemaphore(value: 0)
-        reader.async { data = pipe.fileHandleForReading.readDataToEndOfFile(); done.signal() }
-        if done.wait(timeout: .now() + timeout) == .timedOut { p.terminate(); return "" }
-        p.waitUntilExit()
-        return String(decoding: data, as: UTF8.self)
+        SystemTool.run(path, args, timeout: timeout, includeErrors: true)?.output ?? ""
     }
 
     // MARK: Actions
@@ -432,6 +423,7 @@ enum SecurityCheck {
     /// (reversible: put it back and log in again). System items need Finder
     /// (administrator password) and stop at the next restart.
     @MainActor static func turnOff(_ item: StartupItem) async -> Bool {
+        guard item.plist.pathExtension == "plist", TrashGuard.refusal(for: item.plist) == nil else { return false }
         if item.domain == .user {
             _ = shell("/bin/launchctl", ["bootout", "gui/\(getuid())", item.plist.path])
         }

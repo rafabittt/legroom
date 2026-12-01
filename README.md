@@ -80,6 +80,8 @@ open build.noindex/Build/Products/Debug/Legroom.app
 
 Or run `xcodegen generate` and open `Legroom.xcodeproj` in Xcode (set your own team under Signing & Capabilities).
 
+Tests (Swift Testing) cover what may go to the Trash and how macOS tools are run: `xcodebuild test -project Legroom.xcodeproj -scheme Legroom -destination 'platform=macOS'`.
+
 With ad hoc signing the app works fully; only the widget can't read the shared App Group, so it shows disk, memory and CPU but not "freed" totals. `tools/install.sh` builds Release and installs into `/Applications`, and `tools/release.sh` produces a notarized DMG (it needs a Developer ID certificate and notarization credentials; see the comments at the top of the script).
 
 ### Project layout
@@ -93,6 +95,7 @@ Lupa/                  The app (the folder kept the project's working name)
   Views/               SwiftUI views: Overview, Map (treemap + list), goal screens, Check-up, sidebar, menu bar, uninstall sheet
   Resources/           Localizable.xcstrings (pt-BR), cleanup-rules.json, App Shortcuts strings
 LegroomWidget/         WidgetKit extension (sandboxed; reads shared totals through an App Group)
+Tests/                 Swift Testing checks (Trash safety guard, system tool runner)
 tools/                 build, install, release and widget snapshot scripts
 ```
 

@@ -75,7 +75,6 @@ extension Array where Element == FileNode {
         let home = NSHomeDirectory()
         let downloads = locate(home + "/Downloads")
         let desktop = locate(home + "/Desktop")
-        let documents = locate(home + "/Documents")
         guard !isEmpty else { return r }
         r.coversHome = true
         let cutoff = now.addingTimeInterval(-90 * 86_400)

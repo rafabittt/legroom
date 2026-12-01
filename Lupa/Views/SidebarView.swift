@@ -78,9 +78,9 @@ private struct SidebarSection<Content: View>: View {
     @ViewBuilder let content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased())
-                .font(.system(size: 10.5, weight: .semibold)).tracking(0.6)
-                .foregroundStyle(.white.opacity(0.55))
+            Text(title)
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.6))
                 .padding(.horizontal, 10).padding(.bottom, 4)
             content
         }
@@ -122,7 +122,6 @@ private struct GoalRow: View {
     @State private var hover = false
 
     var body: some View {
-        let dark = scheme == .dark
         Button(action: action) {
             HStack(spacing: 10) {
                 GoalIcon(goal: goal, size: 24, prominent: selected, pure: true)

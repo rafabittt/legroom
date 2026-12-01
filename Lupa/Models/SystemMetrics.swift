@@ -90,16 +90,7 @@ struct ProcessInfoRow: Identifiable, Equatable {
     /// "Claude Helper") add up into the owning app, as Activity Monitor does in its
     /// per-app view. Anything that doesn't belong to an open app shows as a system process.
     static func top(byCPU: Bool, limit: Int = 6) -> [ProcessInfoRow] {
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/bin/ps")
-        task.arguments = ["-Aceo", "pid=,pcpu=,rss=,comm="]
-        let pipe = Pipe()
-        task.standardOutput = pipe
-        task.standardError = FileHandle.nullDevice
-        do { try task.run() } catch { return [] }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        task.waitUntilExit()
-        guard let text = String(data: data, encoding: .utf8) else { return [] }
+        guard let text = SystemTool.run("/bin/ps", ["-Aceo", "pid=,pcpu=,rss=,comm="], timeout: 5)?.output else { return [] }
         let me = ProcessInfo.processInfo.processIdentifier
         let myBundle = Bundle.main.bundleIdentifier
 
@@ -247,16 +238,7 @@ final class NetworkMonitor {
     /// sees the full counter. Runs off the main thread.
     static func systemTotals() -> (received: UInt64, sent: UInt64)? {
         let iface = primaryInterface()
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/usr/sbin/netstat")
-        task.arguments = ["-ibn", "-I", iface]
-        let pipe = Pipe()
-        task.standardOutput = pipe
-        task.standardError = FileHandle.nullDevice
-        guard (try? task.run()) != nil else { return nil }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        task.waitUntilExit()
-        guard let text = String(data: data, encoding: .utf8) else { return nil }
+        guard let text = SystemTool.run("/usr/sbin/netstat", ["-ibn", "-I", iface], timeout: 5)?.output else { return nil }
         // Link-layer line: Name Mtu <Link#n> [Address] Ipkts Ierrs Ibytes Opkts Oerrs Obytes Coll
         for line in text.split(separator: "\n") where line.contains("<Link#") {
             let f = line.split(separator: " ")

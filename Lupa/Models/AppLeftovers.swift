@@ -252,10 +252,6 @@ enum AppLeftovers {
     /// the Trash, otherwise they keep running until logout.
     static func unloadIfLaunchAgent(_ url: URL) {
         guard url.path.hasPrefix(NSHomeDirectory() + "/Library/LaunchAgents/"), url.pathExtension == "plist" else { return }
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/bin/launchctl")
-        p.arguments = ["bootout", "gui/\(getuid())", url.path]
-        p.standardError = FileHandle.nullDevice; p.standardOutput = FileHandle.nullDevice
-        try? p.run(); p.waitUntilExit()
+        _ = SystemTool.run("/bin/launchctl", ["bootout", "gui/\(getuid())", url.path])
     }
 }
