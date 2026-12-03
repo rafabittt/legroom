@@ -2,6 +2,8 @@ name: CI
 on:
   push:
     branches: [main]
+    # Release commits that only update the Sparkle feed or the website don't need a build.
+    paths-ignore: [appcast.xml, 'docs/**']
   pull_request:
 permissions:
   contents: read
