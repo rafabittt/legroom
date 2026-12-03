@@ -17,11 +17,9 @@
 
 <p align="center">
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/rafabittt/legroom?label=release" alt="Latest release"></a>
-  <a href="../../releases"><img src="https://img.shields.io/github/downloads/rafabittt/legroom/total?label=downloads" alt="Downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/rafabittt/legroom" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-blue" alt="macOS 14 or later">
   <img src="https://img.shields.io/badge/Swift-SwiftUI-orange" alt="Swift and SwiftUI">
-  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/rafabittt/legroom?style=social" alt="GitHub stars"></a>
 </p>
 
 <p align="center">
@@ -39,18 +37,13 @@ Most Mac "cleaners" are subscriptions wrapped in scare tactics: red warnings, a 
 
 ## How it compares
 
-| | Legroom | Typical paid "cleaner" | Disk-map-only tools |
-|---|---|---|---|
-| Price | Free, MIT | Subscription | Paid or free |
-| Open source | ✓ | — | — |
-| Treemap of your disk | ✓ | — | ✓ |
-| Complete app uninstall (leftovers found by bundle ID) | ✓ | ✓ | — |
-| Everything goes to the Trash (nothing permanent) | ✓ | — | — |
-| Runs nothing on its own | ✓ | — | ✓ |
-| No account, no telemetry | ✓ | — | ✓ |
-| Explains each item before you remove it | ✓ | — | — |
+| | Legroom | Disk-map-only tools |
+|---|---|---|
+| Treemap of your disk | ✓ | ✓ |
+| Cleanup rules you can read ([`cleanup-rules.json`](Lupa/Resources/cleanup-rules.json)) | ✓ | — |
+| Complete app uninstall (leftovers found by bundle ID) | ✓ | — |
 
-Looking for a free alternative to CleanMyMac, DaisyDisk or AppCleaner? Legroom covers all three jobs in one app, and you can read every rule it uses.
+Looking for a free alternative to CleanMyMac, DaisyDisk or AppCleaner? Legroom brings disk map, cleanup and app uninstall in one app, and you can read every rule it uses.
 
 ## Features
 
