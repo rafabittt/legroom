@@ -43,7 +43,7 @@ Most Mac "cleaners" are subscriptions wrapped in scare tactics: red warnings, a 
 | Cleanup rules you can read ([`cleanup-rules.json`](Lupa/Resources/cleanup-rules.json)) | ✓ | — |
 | Complete app uninstall (leftovers found by bundle ID) | ✓ | — |
 
-Looking for a free alternative to CleanMyMac, DaisyDisk or AppCleaner? Legroom brings disk map, cleanup and app uninstall in one app, and you can read every rule it uses.
+Looking for a free alternative to CleanMyMac, DaisyDisk or AppCleaner? Legroom brings disk map, cleanup and app uninstall in one app, and you can read every cleanup rule it uses.
 
 ## Features
 
