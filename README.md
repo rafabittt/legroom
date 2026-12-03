@@ -35,7 +35,7 @@ Most Mac "cleaners" are subscriptions wrapped in scare tactics: red warnings, a 
 - **Nothing runs on its own.** Every scan starts when you ask for it. The main scan even needs a press-and-hold.
 - **Nothing is deleted permanently.** Every removal goes to the Trash, so you can put it back. Legroom never empties the Trash.
 - **Everything is explained.** Each item shows its full path, size on disk, logical size, dates and, for well-known folders, what it is and whether it's safe to remove.
-- **No accounts, no telemetry, no subscription.** The only network request is the optional speed test, and only when you click it.
+- **No accounts, no telemetry, no subscription.** Legroom goes online only for the optional speed test, when you click it, and to check for updates (Sparkle; you choose whether it checks automatically).
 
 ## How it compares
 
