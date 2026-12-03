@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    # Release commits that only update the Sparkle feed or the website don't need a build.
+    paths-ignore: [appcast.xml, 'docs/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Test
+        run: >
+          xcodebuild test -project Legroom.xcodeproj -scheme Legroom
+          -destination 'platform=macOS'
+          CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=""
