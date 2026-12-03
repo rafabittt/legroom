@@ -5,13 +5,14 @@
 <h1 align="center">Legroom</h1>
 
 <p align="center">
-  A free, open-source storage manager for macOS.<br>
+  A free, open-source Mac cleaner and storage manager — a free alternative to CleanMyMac.<br>
   See where your disk space went, clean up what you don't need, and uninstall apps completely — with everything going to the Trash, never deleted for good.
 </p>
 
 <p align="center">
   <a href="../../releases/latest"><b>Download the latest release</b></a> ·
   <a href="https://rafabittt.github.io/legroom/">Website</a> ·
+  <a href="https://rafabittt.github.io/legroom/pt/">Em português</a> ·
   macOS 14 Sonoma or later · Apple silicon and Intel · English and Brazilian Portuguese
 </p>
 
@@ -23,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/overview.png" width="860" alt="Legroom Overview">
+  <img src="docs/screenshots/overview.png" width="860" alt="Legroom Overview screen: disk health, memory, CPU, network and space freed">
 </p>
 
 ## Why
@@ -35,7 +36,13 @@ Most Mac "cleaners" are subscriptions wrapped in scare tactics: red warnings, a 
 - **Everything is explained.** Each item shows its full path, size on disk, logical size, dates and, for well-known folders, what it is and whether it's safe to remove.
 - **No accounts, no telemetry, no subscription.** Legroom goes online only for the optional speed test, when you click it, and to check for updates (Sparkle; you choose whether it checks automatically).
 
-## How it compares
+## A free alternative to CleanMyMac
+
+Looking for a free alternative to CleanMyMac? Legroom brings a disk map, safe cleanup, complete app uninstall, duplicates and large-file finding together in one free, open-source app — no subscription, no account, no telemetry. CleanMyMac is a paid app from MacPaw sold with subscription plans ([MacPaw store](https://macpaw.com/store/cleanmymac), checked December 2026). Legroom focuses on disk space; it is not an antivirus.
+
+Em português: o Legroom é um **limpador de Mac grátis e open source, uma alternativa gratuita ao CleanMyMac**, com o app e o [site](https://rafabittt.github.io/legroom/pt/) em português do Brasil.
+
+### How it compares
 
 | | Legroom | Disk-map-only tools |
 |---|---|---|
@@ -43,7 +50,9 @@ Most Mac "cleaners" are subscriptions wrapped in scare tactics: red warnings, a 
 | Cleanup rules you can read ([`cleanup-rules.json`](Lupa/Resources/cleanup-rules.json)) | ✓ | — |
 | Complete app uninstall (leftovers found by bundle ID) | ✓ | — |
 
-Looking for a free alternative to CleanMyMac, DaisyDisk or AppCleaner? Legroom brings disk map, cleanup and app uninstall in one app, and you can read every cleanup rule it uses.
+If you use a disk visualizer like DaisyDisk together with an uninstaller like AppCleaner, Legroom does both jobs in one app, and you can read every cleanup rule it uses.
+
+<sub>CleanMyMac is a trademark of MacPaw; DaisyDisk and AppCleaner belong to their developers. Legroom is an independent project and is not affiliated with any of them. Names are used only to describe what Legroom is an alternative to.</sub>
 
 ## Features
 
@@ -59,10 +68,10 @@ Looking for a free alternative to CleanMyMac, DaisyDisk or AppCleaner? Legroom b
 | **Menu bar & widgets** | A compact Overview in the menu bar, and Desktop / Notification Center widgets in three sizes. |
 
 <p align="center">
-  <img src="docs/screenshots/map.png" width="860" alt="Map">
+  <img src="docs/screenshots/map.png" width="860" alt="Legroom Map: treemap and list of what takes up disk space">
 </p>
 <p align="center">
-  <img src="docs/screenshots/cleanup.png" width="860" alt="Cleanup">
+  <img src="docs/screenshots/cleanup.png" width="860" alt="Legroom Cleanup: caches, logs and developer leftovers with explanations">
 </p>
 
 ## Install
