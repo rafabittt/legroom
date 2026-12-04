@@ -17,8 +17,8 @@ OUT = os.path.join(ROOT, "docs")
 SITE = "https://rafabittt.github.io/legroom/"
 REPO = "https://github.com/rafabittt/legroom"
 LATEST = REPO + "/releases/latest"
-VERSION = "1.0.7"   # fallback; the page reads the latest release from the GitHub API
-SIZE = "5.4 MB"
+VERSION = "1.0.8"   # fallback; the page reads the latest release from the GitHub API
+SIZE = "5.5 MB"
 
 APPLE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.8c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.14.84-1.23 1.18-2.42 1.2-2.48-.03-.01-2.3-.88-2.32-3.5zM14.2 6.33c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.21z"/></svg>'
 GITHUB = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>'
@@ -56,7 +56,7 @@ EN = dict(
     un_tag="Apps", un_h="Uninstall means uninstall.", un_p="Legroom finds what an app leaves behind — support data, caches, preferences, launch agents, even the installer in Downloads — and lets you review it first.",
     un_items=[("Blender.app", "1 GB"), ("~/Library/Application Support/Blender", "864 KB"), ("…/C/org.blenderfoundation.blender", "755 MB"), ("~/Library/Caches/Blender", "504 KB"), ("~/Downloads/blender-5.3.0-macos-arm64.dmg", "360 MB")],
     un_total="to the Trash", un_total_v="2.12 GB",
-    cl_tag="Cleanup", cl_h="What can I safely clean up?", cl_p="Caches, logs and developer leftovers your Mac rebuilds. Open JSON rules, each with a plain explanation.",
+    cl_tag="Cleanup", cl_h="What can I safely clean up?", cl_p="Caches, logs and developer leftovers your Mac rebuilds. Open JSON rules, each with a plain explanation. Not sure? Ask a coding agent like Claude Code or Codex to check the list first.",
     cl_rows=[("App caches", "6.63 GB", 64, ""), ("iOS DeviceSupport", "14.39 GB", 100, "review first"), ("Xcode DerivedData", "840 MB", 18, ""), ("npm, Cargo, Gradle", "5.82 GB", 52, "")],
     ov_tag="Overview", ov_h="How is my Mac doing?", ov_p="Disk health, memory, CPU with chip temperature, network — and how much Legroom has freed.",
     ov_ring="64%", ov_m=[("Memory", "22.3", " GB"), ("Chip", "48", " °C"), ("Freed", "10.8", " GB")],
@@ -89,6 +89,7 @@ EN = dict(
          ("Is it safe?", "Legroom never deletes anything permanently: everything goes to the Trash, where you can put it back. It's signed with a Developer ID and notarized by Apple."),
          ("Why does it ask for Full Disk Access?", "macOS hides some folders (Mail, Messages, some app containers) from every app. With Full Disk Access the scan is complete; without it, Legroom tells you what it couldn't read."),
          ("Why isn't it on the Mac App Store?", "The App Store requires the sandbox, which makes a full disk scan, the process list and complete uninstalls impossible."),
+         ("Can a coding agent check what I'm about to clean?", "Yes. In Cleanup, choose Select Everything and Ask a Coding Agent…. Legroom writes a prompt with every item's path, size, date and what it is, for Claude Code, Codex or another coding agent on your Mac. The agent checks, read-only, whether anything matters to your apps, projects or automations; pasting its answer back only unchecks what it says to keep. Legroom itself sends nothing, but your agent may send the prompt, including file paths, to its AI service."),
          ("How do updates work?", "Legroom › Check for Updates…, or automatic checks if you allow them. Updates are the same notarized releases published on GitHub.")],
     foot_made="Made in Brazil by Rafael Bittencourt.", foot_links=[("GitHub", REPO), ("Releases", REPO + "/releases"), ("Issues", REPO + "/issues"), ("License", REPO + "/blob/main/LICENSE")],
 )
@@ -116,7 +117,7 @@ PT = dict(
     un_tag="Apps", un_h="Desinstalar é desinstalar.", un_p="O Legroom acha o que o app deixa para trás — dados, caches, preferências, agentes de inicialização, até o instalador em Downloads — e mostra antes de mexer.",
     un_items=[("Blender.app", "1 GB"), ("~/Library/Application Support/Blender", "864 KB"), ("…/C/org.blenderfoundation.blender", "755 MB"), ("~/Library/Caches/Blender", "504 KB"), ("~/Downloads/blender-5.3.0-macos-arm64.dmg", "360 MB")],
     un_total="para o Lixo", un_total_v="2,12 GB",
-    cl_tag="Limpeza", cl_h="O que posso limpar sem medo?", cl_p="Caches, logs e restos de ferramentas que o Mac refaz. Regras abertas em JSON, cada uma com explicação.",
+    cl_tag="Limpeza", cl_h="O que posso limpar sem medo?", cl_p="Caches, logs e restos de ferramentas que o Mac refaz. Regras abertas em JSON, cada uma com explicação. Na dúvida, peça a um agente de código, como o Claude Code ou o Codex, para conferir a lista antes.",
     cl_rows=[("Caches dos apps", "6,63 GB", 64, ""), ("DeviceSupport do iOS", "14,39 GB", 100, "revise antes"), ("DerivedData do Xcode", "840 MB", 18, ""), ("npm, Cargo, Gradle", "5,82 GB", 52, "")],
     ov_tag="Resumo", ov_h="Como está meu Mac?", ov_p="Saúde do disco, memória, processador com a temperatura do chip, rede — e quanto o Legroom já liberou.",
     ov_ring="64%", ov_m=[("Memória", "22,3", " GB"), ("Chip", "48", " °C"), ("Liberado", "10,8", " GB")],
@@ -149,6 +150,7 @@ PT = dict(
          ("É seguro?", "O Legroom nunca apaga nada de vez: tudo vai para o Lixo, de onde você pode devolver. É assinado com Developer ID e notarizado pela Apple."),
          ("Por que pede Acesso Total ao Disco?", "O macOS esconde algumas pastas (Mail, Mensagens, contêineres de apps) de todos os apps. Com o acesso a leitura fica completa; sem ele, o Legroom avisa o que não conseguiu ler."),
          ("Por que não está na Mac App Store?", "A App Store exige sandbox, o que impede ler o disco inteiro, listar processos e desinstalar apps por completo."),
+         ("Um agente de código pode conferir o que vou limpar?", "Sim. Na Limpeza, escolha Selecionar tudo e perguntar a um agente de código…. O Legroom monta um prompt com o caminho, o tamanho, a data e o que é cada item, para o Claude Code, o Codex ou outro agente de código no seu Mac. O agente confere, só lendo, se algo importa para seus apps, projetos ou automações; colar a resposta de volta só desmarca o que ele mandar manter. O próprio Legroom não envia nada, mas o agente pode enviar o prompt, com os caminhos dos arquivos, ao serviço de IA dele."),
          ("Como funcionam as atualizações?", "Legroom › Procurar Atualizações…, ou verificação automática se você permitir. São as mesmas versões notarizadas publicadas no GitHub.")],
     foot_made="Feito no Brasil por Rafael Bittencourt.", foot_links=[("GitHub", REPO), ("Versões", REPO + "/releases"), ("Issues", REPO + "/issues"), ("Licença", REPO + "/blob/main/LICENSE")],
 )
