@@ -15,6 +15,8 @@ struct CleanupView: View {
     @State private var appliedIdentity: Int?
     /// Removals before this moment don't show the completion banner (a new scan resets it).
     @State private var shownSince = Date()
+    /// Open "Ask a coding agent" sheet, with the selection it was made from.
+    @State private var review: AgentReviewRequest?
 
     private var allItems: [FileNode] { groups.flatMap(\.items) }
     private var selectedNodes: [FileNode] { allItems.filter { checked.contains($0.id) } }
@@ -57,6 +59,15 @@ struct CleanupView: View {
                             Button { checked = suggestedIDs } label: { Label("Conservative Suggestion Only", systemImage: "sparkles") }
                             Button { checked = everythingIDs } label: { Label("Everything Found (Your Call)", systemImage: "exclamationmark.triangle") }
                             Button { checked = [] } label: { Label("None", systemImage: "circle") }
+                            Divider()
+                            Button { checked = everythingIDs; review = makeReview(everythingIDs) } label: {
+                                Label("Select Everything and Ask a Coding Agent…", systemImage: "sparkle.magnifyingglass")
+                            }
+                            if !checked.isEmpty && !markedEverything {
+                                Button { review = makeReview(checked) } label: {
+                                    Label("Ask a Coding Agent About the Selection…", systemImage: "text.magnifyingglass")
+                                }
+                            }
                         } label: {
                             HStack(spacing: 5) {
                                 Image(systemName: markedEverything ? "exclamationmark.triangle" : (checked == suggestedIDs ? "sparkles" : "checklist"))
@@ -111,6 +122,24 @@ struct CleanupView: View {
             SiriFacts.saveCleanup(suggested: suggestedBytes, reclaimable: reclaimable)   // v9: Siri's answer
             state.goalSummary[.cleanup] = suggestedBytes > 0 ? String(localized: "\(Format.bytes(suggestedBytes)) suggested") : (reclaimable > 0 ? Format.bytes(reclaimable) : String(localized: "nothing"))
         }
+        .sheet(item: $review) { r in
+            AgentReviewSheet(request: r) { keepIDs in checked.subtract(keepIDs) }
+        }
+    }
+
+    /// The current selection, grouped as in the list, for the coding-agent prompt.
+    private func makeReview(_ selection: Set<UUID>) -> AgentReviewRequest {
+        var items: [AgentReview.Item] = []
+        var ids: [String: UUID] = [:]
+        for g in groups where g.rule.mode != .info {
+            for n in g.items where selection.contains(n.id) {
+                let path = AgentReview.normalized(n.path)
+                items.append(AgentReview.Item(path: path, bytes: n.allocatedSize, modified: n.newestModification() ?? n.modified,
+                                              category: g.rule.title, needsReview: g.rule.safety == .review, note: g.rule.why))
+                ids[path] = n.id
+            }
+        }
+        return AgentReviewRequest(items: items, ids: ids)
     }
 }
 

@@ -51,8 +51,8 @@ targets:
       properties:
         CFBundleName: Legroom
         CFBundleDisplayName: Legroom
-        CFBundleShortVersionString: "1.0.7"
-        CFBundleVersion: "18"
+        CFBundleShortVersionString: "1.0.8"
+        CFBundleVersion: "19"
         LSMinimumSystemVersion: "14.0"
         LSApplicationCategoryType: public.app-category.utilities
         NSPrincipalClass: NSApplication
@@ -105,8 +105,8 @@ targets:
       properties:
         CFBundleName: Legroom
         CFBundleDisplayName: Legroom
-        CFBundleShortVersionString: "1.0.7"
-        CFBundleVersion: "18"
+        CFBundleShortVersionString: "1.0.8"
+        CFBundleVersion: "19"
         LSMinimumSystemVersion: "14.0"
         NSHumanReadableCopyright: "© 2026 Rafael Bittencourt. MIT License."
         NSExtension:
@@ -135,6 +135,7 @@ targets:
       - path: Tests
       - path: Lupa/Models/TrashGuard.swift
       - path: Lupa/Models/SystemTool.swift
+      - path: Lupa/Models/AgentReview.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.rafabitt.legroom.tests
