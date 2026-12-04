@@ -26,10 +26,13 @@ import SwiftUI
 ///   --verbose              logs each round of readings to stderr, and when they start and stop
 ///   --star-prompt          shows the GitHub star request now (normally once a day from the second day)
 ///   --collapsed            Cleanup opens with every group closed, so a screenshot shows no file paths
+///   --agent-review         with --snapshot, renders the "Ask a Coding Agent" sheet with example items (no real paths)
 enum DebugLaunch {
     static let verbose = CommandLine.arguments.contains("--verbose")
     /// `--collapsed`: Cleanup opens with every group closed (for public screenshots).
     static let collapsed = CommandLine.arguments.contains("--collapsed")
+    /// `--agent-review`: with --snapshot, renders the "Ask a Coding Agent" sheet with example items.
+    static let agentReview = CommandLine.arguments.contains("--agent-review")
     static func verboseLog(_ s: @autoclosure () -> String) { if verbose { log(s()) } }
 
     /// Called in the App's init, before any view: registers `--appearance`
@@ -194,6 +197,28 @@ enum DebugLaunch {
             } else if menubar != nil {
                 // only the menu bar popover (the icon lives in a system scene and isn't included in the capture)
                 capture(windows: [MenuBarPanel.hostWindow].compactMap { $0 }.filter(\.isVisible), to: snapshot)
+            } else if agentReview {
+                // example items only: a public screenshot must not show the home folder's paths
+                let home = "/Users/example/Library"
+                let day: TimeInterval = 86_400
+                let items = [
+                    AgentReview.Item(path: "\(home)/Caches/com.example.browser", bytes: 1_240_000_000, modified: Date().addingTimeInterval(-40 * day),
+                                     category: "App caches", needsReview: false, note: "Apps rebuild these when needed."),
+                    AgentReview.Item(path: "\(home)/Developer/Xcode/DerivedData/MyApp-abc123", bytes: 3_800_000_000, modified: Date().addingTimeInterval(-3 * day),
+                                     category: "Xcode DerivedData", needsReview: false, note: "Build products Xcode recreates."),
+                    AgentReview.Item(path: "\(home)/Developer/Xcode/Archives/2026-11-20", bytes: 620_000_000, modified: Date().addingTimeInterval(-14 * day),
+                                     category: "Xcode archives", needsReview: true, note: "Builds you shipped; keep the ones you may need to symbolicate."),
+                ]
+                let request = AgentReviewRequest(items: items, ids: Dictionary(uniqueKeysWithValues: items.map { ($0.path, UUID()) }))
+                let sample = "Most of this is safe. Keep the archive: it is the build you shipped on Nov 20.\n\n```legroom-keep\n\(home)/Developer/Xcode/Archives/2026-11-20\n```"
+                let scheme = AppearanceMode(rawValue: value("--appearance") ?? "")?.colorScheme ?? .light
+                let r = ImageRenderer(content: AgentReviewSheet(request: request, keep: { _ in }, flat: true, sampleAnswer: sample)
+                    .environment(\.colorScheme, scheme).environment(\.controlActiveState, .key))
+                r.scale = 2
+                if let img = r.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+                   let png = rep.representation(using: .png, properties: [:]) {
+                    try? png.write(to: URL(fileURLWithPath: snapshot))
+                }
             } else if uninstall != nil {
                 while state.pendingUninstall?.searching == true { try? await Task.sleep(for: .milliseconds(200)) }
                 try? await Task.sleep(for: .seconds(1))
