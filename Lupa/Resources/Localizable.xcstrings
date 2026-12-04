@@ -2,6 +2,7 @@
   "sourceLanguage": "en",
   "strings": {
     "": {
+      "localizations": {},
       "shouldTranslate": false
     },
     " To uninstall, use the Apps screen in Legroom.": {
@@ -25,6 +26,7 @@
       }
     },
     "%": {
+      "localizations": {},
       "shouldTranslate": false
     },
     "% CPU": {
@@ -479,6 +481,7 @@
       }
     },
     "%lld dBm": {
+      "localizations": {},
       "shouldTranslate": false
     },
     "%lld days ago": {
@@ -557,6 +560,22 @@
         }
       }
     },
+    "%lld items · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld items · %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld itens · %@"
+          }
+        }
+      }
+    },
     "%lld key presses ignored": {
       "localizations": {
         "pt-BR": {
@@ -625,6 +644,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld outros itens"
+          }
+        }
+      }
+    },
+    "%lld paths in the answer aren't in this selection and were ignored.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld caminhos da resposta não estão nesta seleção e foram ignorados."
           }
         }
       }
@@ -735,6 +764,26 @@
         }
       }
     },
+    "1 item · %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 item · %@"
+          }
+        }
+      }
+    },
+    "1 path in the answer isn't in this selection and was ignored.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 caminho da resposta não está nesta seleção e foi ignorado."
+          }
+        }
+      }
+    },
     "1 suggested": {
       "localizations": {
         "pt-BR": {
@@ -761,6 +810,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 vale uma olhada"
+          }
+        }
+      }
+    },
+    "1. Copy the prompt": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Copie o prompt"
+          }
+        }
+      }
+    },
+    "2. Paste the agent's answer": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Cole a resposta do agente"
           }
         }
       }
@@ -966,6 +1035,16 @@
         }
       }
     },
+    "Apply Answer": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar resposta"
+          }
+        }
+      }
+    },
     "Apps": {
       "localizations": {
         "pt-BR": {
@@ -1022,6 +1101,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comprimidos e instaladores"
+          }
+        }
+      }
+    },
+    "Ask a Coding Agent": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar a um agente de código"
+          }
+        }
+      }
+    },
+    "Ask a Coding Agent About the Selection…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar a um agente de código sobre a seleção…"
           }
         }
       }
@@ -1554,6 +1653,16 @@
         }
       }
     },
+    "Copied": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiado"
+          }
+        }
+      }
+    },
     "Copies of attachments you opened from Mail. The originals stay in the messages.": {
       "extractionState": "manual",
       "localizations": {
@@ -1585,12 +1694,32 @@
         }
       }
     },
+    "Copy Prompt": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar prompt"
+          }
+        }
+      }
+    },
     "Couldn't explain this item right now.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Não deu para explicar este item agora."
+          }
+        }
+      }
+    },
+    "Couldn't find the list at the end of the answer. Paste the whole answer, including the block that starts with ```legroom-keep.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não achei a lista no fim da resposta. Cole a resposta inteira, incluindo o bloco que começa com ```legroom-keep."
           }
         }
       }
@@ -2178,6 +2307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pastas"
+          }
+        }
+      }
+    },
+    "Found on this Mac: %@.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrados neste Mac: %@."
           }
         }
       }
@@ -2792,6 +2931,7 @@
       }
     },
     "Legroom": {
+      "localizations": {},
       "shouldTranslate": false
     },
     "Legroom is free and open source. A star on GitHub helps more people find it.": {
@@ -2850,6 +2990,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tela do Legroom"
+          }
+        }
+      }
+    },
+    "Legroom writes a prompt with every selected item: path, size, date, and what it is. Paste it into Claude Code, Codex, or another coding agent; it checks whether anything matters to your apps, projects, or automations. Then paste its answer here, and Legroom unchecks what it says to keep.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Legroom monta um prompt com cada item selecionado: caminho, tamanho, data e o que é. Cole no Claude Code, no Codex ou em outro agente de código; ele confere se algo importa para seus apps, projetos ou automações. Depois cole a resposta aqui, e o Legroom desmarca o que ele mandar manter."
           }
         }
       }
@@ -3364,6 +3514,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nenhum app encontrado"
+          }
+        }
+      }
+    },
+    "No coding agent found in the usual places. Any AI chat that can read your files works too.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum agente de código encontrado nos lugares de sempre. Qualquer chat de IA que consiga ler seus arquivos também serve."
           }
         }
       }
@@ -3890,6 +4050,26 @@
         }
       }
     },
+    "Paste": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colar"
+          }
+        }
+      }
+    },
+    "Pasting an answer only unchecks items. Everything you move still goes to the Trash.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colar uma resposta só desmarca itens. Tudo o que você mover continua indo para o Lixo."
+          }
+        }
+      }
+    },
     "Per-user caches and temporary files. The system recreates what it needs; deleting by hand is rarely worth it.": {
       "localizations": {
         "pt-BR": {
@@ -4401,6 +4581,16 @@
         }
       }
     },
+    "Select Everything and Ask a Coding Agent…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecionar tudo e perguntar a um agente de código…"
+          }
+        }
+      }
+    },
     "Selected %@ in %lld items, out of %@ reclaimable.": {
       "localizations": {
         "en": {
@@ -4776,6 +4966,16 @@
         }
       }
     },
+    "The agent said everything can go to the Trash. Nothing was unchecked.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O agente disse que tudo pode ir para o Lixo. Nada foi desmarcado."
+          }
+        }
+      }
+    },
     "The app and what it stored on your Mac go to the Trash. You can restore them from there until the Trash is emptied.": {
       "localizations": {
         "pt-BR": {
@@ -4852,6 +5052,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "O tamanho lógico é bem maior que o alocado: arquivo esparso, comprimido ou clone APFS compartilhando blocos. Apagar libera só o valor \"em disco\"."
+          }
+        }
+      }
+    },
+    "The prompt includes your file paths. Your agent may send it to its AI service; Legroom itself sends nothing.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O prompt inclui os caminhos dos seus arquivos. O agente pode enviá-lo ao serviço de IA dele; o próprio Legroom não envia nada."
           }
         }
       }
@@ -5003,6 +5213,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ligue “Instalar Respostas de Segurança e arquivos do sistema” em Atualização de Software › Atualizações Automáticas."
+          }
+        }
+      }
+    },
+    "Unchecked %lld items the agent said to keep.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld itens que o agente mandou manter foram desmarcados."
+          }
+        }
+      }
+    },
+    "Unchecked 1 item the agent said to keep.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 item que o agente mandou manter foi desmarcado."
           }
         }
       }
@@ -6326,6 +6556,7 @@
       }
     },
     "·": {
+      "localizations": {},
       "shouldTranslate": false
     },
     "“%@” won't start on its own anymore. Its file is in the Trash.": {
@@ -6349,9 +6580,11 @@
       }
     },
     "↑ %@": {
+      "localizations": {},
       "shouldTranslate": false
     },
     "↓ %@": {
+      "localizations": {},
       "shouldTranslate": false
     }
   },
