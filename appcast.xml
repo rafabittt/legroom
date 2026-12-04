@@ -6,6 +6,20 @@
     <description>Legroom updates</description>
     <language>en</language>
     <item>
+      <title>Legroom 1.0.8</title>
+      <pubDate>Fri, 04 Dec 2026 23:40:58 GMT</pubDate>
+      <sparkle:version>19</sparkle:version>
+      <sparkle:shortVersionString>1.0.8</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/rafabittt/legroom/releases/tag/v1.0.8</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h3>Legroom 1.0.8</h3>
+<ul>
+<li><b>Ask a coding agent before cleaning.</b> In Cleanup, choose "Select Everything and Ask a Coding Agent…". Legroom writes a prompt with every item's path, size, date, and what it is, for Claude Code, Codex, or any other coding agent on your Mac. The agent checks, without changing anything, whether something matters to your apps, projects, or automations. Paste its answer back, and Legroom unchecks what it says to keep. Legroom itself sends nothing, and everything still goes to the Trash.</li>
+</ul>
+]]></description>
+      <enclosure url="https://github.com/rafabittt/legroom/releases/download/v1.0.8/Legroom-1.0.8.dmg" length="5519298" type="application/octet-stream" sparkle:edSignature="P6PgAf/TDlG0E2fthTpGOJvt8cmSprCQPQbUNd3LStZZbEvo8bTzEcFFZOAmNuPTJct9hfx4ZarWQHsJU9DPCw=="/>
+    </item>
+    <item>
       <title>Legroom 1.0.7</title>
       <pubDate>Tue, 01 Dec 2026 17:20:38 GMT</pubDate>
       <sparkle:version>18</sparkle:version>
