@@ -4029,13 +4029,13 @@
         }
       }
     },
-    "Packages downloaded by npm, pnpm, yarn, bun, Gradle, Cargo, Maven, CocoaPods, and Homebrew. Everything is downloaded again when a project needs it.": {
+    "Packages downloaded by npm, pnpm, yarn, bun, Gradle, Cargo, Maven, CocoaPods, Homebrew, pip, uv, Poetry, and NuGet. Everything is downloaded again when a project needs it.": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pacotes baixados por npm, pnpm, yarn, bun, Gradle, Cargo, Maven, CocoaPods e Homebrew. Tudo volta a ser baixado quando um projeto precisar."
+            "value": "Pacotes baixados por npm, pnpm, yarn, bun, Gradle, Cargo, Maven, CocoaPods, Homebrew, pip, uv, Poetry e NuGet. Tudo volta a ser baixado quando um projeto precisar."
           }
         }
       }
