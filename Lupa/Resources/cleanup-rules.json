@@ -156,7 +156,7 @@
       "~/.bun/install/cache",
       "~/.m2/repository",
       "~/Library/Caches/pip",
-      "~/Library/Caches/uv",
+      "~/.cache/uv",
       "~/Library/Caches/pypoetry",
       "~/.nuget/packages"
     ],
