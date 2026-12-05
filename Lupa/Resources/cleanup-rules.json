@@ -154,11 +154,15 @@
       "~/.cocoapods/repos",
       "~/Library/Caches/Homebrew",
       "~/.bun/install/cache",
-      "~/.m2/repository"
+      "~/.m2/repository",
+      "~/Library/Caches/pip",
+      "~/Library/Caches/uv",
+      "~/Library/Caches/pypoetry",
+      "~/.nuget/packages"
     ],
     "mode": "self",
     "safety": "safe",
-    "why": "Packages downloaded by npm, pnpm, yarn, bun, Gradle, Cargo, Maven, CocoaPods, and Homebrew. Everything is downloaded again when a project needs it.",
+    "why": "Packages downloaded by npm, pnpm, yarn, bun, Gradle, Cargo, Maven, CocoaPods, Homebrew, pip, uv, Poetry, and NuGet. Everything is downloaded again when a project needs it.",
     "preselect": {
       "minAgeDays": 30
     }
