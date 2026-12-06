@@ -43,6 +43,8 @@ enum Theme {
     static let darkHairline = Color.white.opacity(0.08)
     static let destructive = Color(hex: 0xFF3B30)
     static let success = Color(hex: 0x34C759)
+    /// Text on a success tint: readable green (Grafite #17663F; a lighter green in dark mode).
+    static func successText(_ dark: Bool) -> Color { dark ? Color(hex: 0x4ADE80) : Color(hex: 0x17663F) }
 
     static func gradient(_ a: UInt32, _ b: UInt32) -> LinearGradient {
         LinearGradient(colors: [Color(hex: a), Color(hex: b)], startPoint: .topLeading, endPoint: .bottomTrailing)

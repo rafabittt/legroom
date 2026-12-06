@@ -282,12 +282,13 @@ struct ScopesNote: View {
 /// the scopes being scanned, counters rolling.
 struct GoalProgressView: View {
     @Environment(AppState.self) private var state
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let goal: Goal
     var body: some View {
         let p = state.goalProgress[goal] ?? ScanProgress()
         VStack(spacing: 18) {
             GoalIcon(goal: goal, size: 64, prominent: true)
-                .symbolEffect(.pulse, options: .repeating, isActive: true)
+                .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
             Text(goal.scanningLabel + "…").font(.system(size: 20, weight: .semibold))
             HStack(spacing: 24) {
                 Stat(title: String(localized: "Files"), value: Format.count(p.files))
@@ -357,7 +358,7 @@ struct RefreshButton: View {
 /// (an icon alone says nothing to someone who can't see it).
 struct RoundIconButton: View {
     let systemImage: String
-    var label: String? = nil
+    let label: String
     var disabled = false
     let action: () -> Void
     @State private var hover = false
@@ -365,8 +366,8 @@ struct RoundIconButton: View {
         Button(action: action) {
             Image(systemName: systemImage).font(.system(size: 12, weight: .semibold)).frame(width: 30, height: 30)
         }
-        .accessibilityLabel(label.map { Text($0) } ?? Text(""))
-        .help(label ?? "")
+        .accessibilityLabel(label)
+        .help(label)
         .buttonStyle(.plain)
         .background(Circle().fill(.regularMaterial))
         .overlay(Circle().strokeBorder(Color.primary.opacity(hover && !disabled ? 0.18 : 0.08), lineWidth: 1))
@@ -381,17 +382,28 @@ struct RoundIconButton: View {
 /// Green notice shown for 4 s after moving to the Trash.
 struct TrashNotice: View {
     @Environment(AppState.self) private var state
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
-        if let notice = state.trashNotice {
-            Label(notice, systemImage: "checkmark.circle.fill")
-                .font(.system(size: 12, weight: .semibold))
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                .foregroundStyle(.white)
-                .background(Capsule().fill(Theme.success))
-                .shadow(color: Theme.success.opacity(0.3), radius: 12, y: 6)
-                .padding(.bottom, 152)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .animation(.spring(response: 0.4, dampingFraction: 0.85), value: notice)
+        let dark = scheme == .dark
+        Group {
+            if let notice = state.trashNotice {
+                // dark green text on a light green tint (Grafite success text), not white on #34C759 (≈2.2:1)
+                Label(notice, systemImage: "checkmark.circle.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .foregroundStyle(Theme.successText(dark))
+                    .background(Capsule().fill(Theme.card(dark)))
+                    .background(Capsule().fill(Theme.success.opacity(dark ? 0.22 : 0.16)).padding(-0.5))
+                    .overlay(Capsule().strokeBorder(Theme.success.opacity(0.35), lineWidth: 1))
+                    .shadow(color: .black.opacity(dark ? 0.3 : 0.08), radius: 10, y: 4)
+                    .padding(.bottom, 152)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    .animation(.spring(response: 0.4, dampingFraction: 1.0), value: notice)
+            }
+        }
+        .onChange(of: state.trashNotice) { _, notice in
+            if let notice { AccessibilityNotification.Announcement(notice).post() }
         }
     }
 }

@@ -22,6 +22,7 @@ struct HoldButton: View {
     @State private var holdTask: Task<Void, Never>?
     @State private var pressedAt: Date?
     @State private var hover = false
+    @FocusState private var focused: Bool
 
     var body: some View {
         let dark = scheme == .dark
@@ -72,7 +73,10 @@ struct HoldButton: View {
                 if holding && !r.contains(v.location) { release() }
             }
             .onEnded { _ in release() })
+        // keyboard focus is always visible (Grafite): a ring outside the capsule
+        .overlay(shape.inset(by: -3).strokeBorder(Color.accentColor.opacity(focused ? 0.9 : 0), lineWidth: 2.5).allowsHitTesting(false))
         .focusable()
+        .focused($focused)
         .focusEffectDisabled()
         .onKeyPress(.space, phases: [.down, .up]) { press in
             if press.phase == .down { if !holding && !done { begin() } } else { release() }
@@ -83,8 +87,13 @@ struct HoldButton: View {
             return .handled
         }
         .animation(.spring(response: 0.3, dampingFraction: 1.0), value: holding)
+        // VoiceOver: one button. A VoiceOver press is a deliberate request, so it starts the scan
+        // directly (a drag gesture alone does nothing for VoiceOver).
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
         .accessibilityLabel(title)
         .accessibilityHint("Hold for \(holdTime.formatted(.number.precision(.fractionLength(1)))) seconds to start.")
+        .accessibilityAction { if !holding && !done { complete() } }
         .help("Hold to start. Releasing early cancels.")
     }
 
