@@ -54,6 +54,13 @@ struct TreemapView: View {
                         .onTapGesture(count: 2) { if let n = tile.node { state.enter(n) } }
                         .onTapGesture(count: 1) { if let n = tile.node { state.selectedNode = n } }
                         .contextMenu { if let n = tile.node { NodeContextMenu(node: n) } }
+                        // VoiceOver: each tile is a button; the List view stays the keyboard path
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(tile.node.map { "\($0.name), \(Format.bytes($0.allocatedSize))" }
+                                            ?? String(localized: "\(tile.othersCount) smaller items totaling \(Format.bytes(tile.othersSize))"))
+                        .accessibilityAddTraits(tile.node != nil && tile.node === state.selectedNode ? [.isButton, .isSelected] : .isButton)
+                        .accessibilityAction { if let n = tile.node { state.selectedNode = n } }
+                        .accessibilityAction(named: Text("Open Folder")) { if let n = tile.node, n.isDirectory { state.enter(n) } }
                 }
             }
         }
@@ -66,10 +73,12 @@ struct TreemapView: View {
         let isHovered: Bool
 
         var body: some View {
-            let color = tile.node.map { Theme.categoryColor($0.category) } ?? Theme.categoryColor(.other)
+            let category = tile.node?.category ?? .other
+            let color = Theme.categoryColor(category)
+            let ink = Theme.tileInk(category)
             let shape = RoundedRectangle(cornerRadius: min(Theme.cornerM, tile.rect.width / 4, tile.rect.height / 4), style: .continuous)
             ZStack(alignment: .topLeading) {
-                shape.fill(color.opacity(isHovered ? 1 : 0.88))
+                shape.fill(color.opacity(isHovered ? 1 : 0.94))
                     .brightness(Double(tile.index % 5) * 0.015 - 0.03)
                 shape.strokeBorder(isSelected ? Color.primary : Color.white.opacity(0.35), lineWidth: isSelected ? 2 : 1)
                 if tile.rect.width > 56 && tile.rect.height > 30 {
@@ -83,8 +92,7 @@ struct TreemapView: View {
                                 .opacity(0.9)
                         }
                     }
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                    .foregroundStyle(ink)
                     .padding(8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .clipped()

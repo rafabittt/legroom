@@ -4653,6 +4653,16 @@
         }
       }
     },
+    "Show Details": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar detalhes"
+          }
+        }
+      }
+    },
     "Show File in Finder": {
       "localizations": {
         "pt-BR": {
@@ -4719,6 +4729,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar na barra de menus"
+          }
+        }
+      }
+    },
+    "Shows details": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra os detalhes"
           }
         }
       }

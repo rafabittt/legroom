@@ -110,6 +110,11 @@ private struct MetricCard<Content: View>: View {
         let dark = scheme == .dark
         VStack(alignment: .leading, spacing: 10) {
             CardTitle(symbol: symbol, title: title, trailing: hover ? String(localized: "details ↗") : nil)
+                // VoiceOver: the title is the card's button (the action button inside stays separate)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint(Text("Shows details"))
+                .accessibilityAction { expand.run(key) }
             content
         }
         .padding(18)
@@ -124,6 +129,10 @@ private struct MetricCard<Content: View>: View {
             .onEnded { _ in withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { pressed = false } })
         .cursorReactive(corner: Theme.cornerXL, spotlight: dark ? .white : .black, intensity: dark ? 0.05 : 0.03, tilt: 2, lift: 1.0, borderGlow: 0.1)
         .help("Click for details")
+        // keyboard: Tab reaches the card, Return or Space opens it
+        .focusable()
+        .onKeyPress(.return) { expand.run(key); return .handled }
+        .onKeyPress(.space) { expand.run(key); return .handled }
     }
 }
 
