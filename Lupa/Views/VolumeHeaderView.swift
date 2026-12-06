@@ -43,7 +43,7 @@ struct VolumeHeaderView: View {
                             .transition(.focus)
                     }
                 }
-                .animation(.spring(response: 0.5, dampingFraction: 0.85), value: state.rootNode == nil)
+                .animation(.spring(response: 0.5, dampingFraction: 1.0), value: state.rootNode == nil)
             }
             .padding(.horizontal, 24)
             .padding(.top, 18)

@@ -127,7 +127,7 @@ private struct MetricCard<Content: View>: View {
         .simultaneousGesture(DragGesture(minimumDistance: 0)
             .onChanged { _ in if !pressed { withAnimation(.easeOut(duration: 0.08)) { pressed = true } } }
             .onEnded { _ in withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { pressed = false } })
-        .cursorReactive(corner: Theme.cornerXL, spotlight: dark ? .white : .black, intensity: dark ? 0.05 : 0.03, tilt: 2, lift: 1.0, borderGlow: 0.1)
+        .cursorReactive(corner: Theme.cornerXL, spotlight: dark ? .white : .black, intensity: dark ? 0.05 : 0.03, lift: 1.0, borderGlow: 0.1)
         .help("Click for details")
         // keyboard: Tab reaches the card, Return or Space opens it
         .focusable()
@@ -319,7 +319,7 @@ private struct DiskCard: View {
                 .overlay(shape.strokeBorder(Theme.hairline(dark), lineWidth: 1))
         }
         .shadow(color: .black.opacity(dark ? 0.35 : 0.05), radius: dark ? 18 : 12, y: 6)
-        .cursorReactive(corner: Theme.cornerXL, spotlight: dark ? .white : .black, intensity: dark ? 0.05 : 0.03, tilt: 2, lift: 1.004, borderGlow: 0.1)
+        .cursorReactive(corner: Theme.cornerXL, spotlight: dark ? .white : .black, intensity: dark ? 0.05 : 0.03, lift: 1.004, borderGlow: 0.1)
     }
 }
 

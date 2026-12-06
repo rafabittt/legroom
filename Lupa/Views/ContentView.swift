@@ -408,15 +408,13 @@ struct TrashNotice: View {
     }
 }
 
-/// "Focus" transition: opacity + blur 6→0 + scale 0.98→1 (react-bits: a crossfade that
-/// reads as focusing rather than fading). Entering takes longer than leaving.
+/// Screen-change transition: a short crossfade only. No blur or scale, so switching
+/// screens (often with ⌘1…⌘n) doesn't move or blur the whole window (Grafite: the keyboard doesn't animate).
 struct FocusTransition: ViewModifier {
     let active: Bool
     func body(content: Content) -> some View {
         content
             .opacity(active ? 0 : 1)
-            .blur(radius: active ? 6 : 0)
-            .scaleEffect(active ? 0.98 : 1)
     }
 }
 
@@ -424,9 +422,9 @@ extension AnyTransition {
     static var focus: AnyTransition {
         .asymmetric(
             insertion: .modifier(active: FocusTransition(active: true), identity: FocusTransition(active: false))
-                .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.35)),
+                .animation(.easeOut(duration: 0.15)),
             removal: .modifier(active: FocusTransition(active: true), identity: FocusTransition(active: false))
-                .animation(.easeIn(duration: 0.14)))
+                .animation(.easeIn(duration: 0.1)))
     }
 }
 
@@ -445,7 +443,7 @@ struct StaggeredAppear: ViewModifier {
             .onChange(of: trigger) { _, _ in shown = false; reveal() }
     }
     private func reveal() {
-        withAnimation(.spring(response: 0.62, dampingFraction: 0.78).delay(Double(index) * 0.06)) { shown = true }
+        withAnimation(.spring(response: 0.5, dampingFraction: 1.0).delay(Double(index) * 0.04)) { shown = true }
     }
 }
 
