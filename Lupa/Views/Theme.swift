@@ -244,7 +244,7 @@ struct GradientCard: View {
                 Ring(fraction: fraction, accent: accent ?? .secondary).frame(width: 44, height: 44).padding(14)
             }
         }
-        .cursorReactive(corner: Theme.cornerXL, spotlight: dark ? .white : .black, intensity: dark ? 0.06 : 0.035, tilt: 2, lift: 1.01, borderGlow: 0.12)
+        .cursorReactive(corner: Theme.cornerXL, spotlight: dark ? .white : .black, intensity: dark ? 0.06 : 0.035, lift: 1.01, borderGlow: 0.12)
         .help(help ?? "")
     }
 
