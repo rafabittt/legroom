@@ -52,20 +52,36 @@ enum Theme {
 
     /// Treemap category colors: low-saturation midtones, so the map informs
     /// without shouting. The only place in the app with more than one color at once.
-    static func categoryColor(_ c: FileCategory) -> Color {
+    static func categoryColor(_ c: FileCategory) -> Color { Color(hex: categoryHex(c)) }
+
+    static func categoryHex(_ c: FileCategory) -> UInt32 {
         switch c {
-        case .directory: return Color(hex: 0x8E95B5)
-        case .application: return Color(hex: 0x7F8CD9)
-        case .bundle: return Color(hex: 0xA3A9CB)
-        case .image: return Color(hex: 0x6FBF8E)
-        case .video: return Color(hex: 0xD97A84)
-        case .audio: return Color(hex: 0xD9B36A)
-        case .archive: return Color(hex: 0xD9966A)
-        case .document: return Color(hex: 0x74A4DD)
-        case .code: return Color(hex: 0x9A9AA3)
-        case .diskImage: return Color(hex: 0xC98DB8)
-        case .other: return Color(hex: 0xB8B8BF)
+        case .directory: return 0x8E95B5
+        case .application: return 0x7F8CD9
+        case .bundle: return 0xA3A9CB
+        case .image: return 0x6FBF8E
+        case .video: return 0xD97A84
+        case .audio: return 0xD9B36A
+        case .archive: return 0xD9966A
+        case .document: return 0x74A4DD
+        case .code: return 0x9A9AA3
+        case .diskImage: return 0xC98DB8
+        case .other: return 0xB8B8BF
         }
+    }
+
+    /// Label ink for text on a treemap tile: white or near-black, whichever has the higher
+    /// contrast with the tile color (white on the light midtones was about 2:1).
+    static func tileInk(_ c: FileCategory) -> Color {
+        func channel(_ v: UInt32) -> Double {
+            let x = Double(v & 0xFF) / 255
+            return x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4)
+        }
+        let h = categoryHex(c)
+        let l = 0.2126 * channel(h >> 16) + 0.7152 * channel(h >> 8) + 0.0722 * channel(h)
+        let dark = 0.0122   // relative luminance of #1D1D1F
+        let onWhite = 1.05 / (l + 0.05), onDark = (l + 0.05) / (dark + 0.05)
+        return onWhite >= onDark ? .white : Color(hex: 0x1D1D1F)
     }
 
     /// Kept for compatibility: today it is just the flat category color.

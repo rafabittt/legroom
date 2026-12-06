@@ -116,5 +116,10 @@ struct ItemRow: View {
         .onTapGesture { state.selectedNode = node }
         .onHover { hover = $0 }
         .contextMenu { NodeContextMenu(node: node) }
+        // VoiceOver: the row is a group (the checkbox stays reachable) with a "Show Details" action
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(node.name), \(Format.bytes(node.allocatedSize))")
+        .accessibilityAddTraits(state.selectedNode === node ? .isSelected : [])
+        .accessibilityAction(named: Text("Show Details")) { state.selectedNode = node }
     }
 }
