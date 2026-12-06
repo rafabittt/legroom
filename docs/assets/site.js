@@ -5,6 +5,12 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+  // pause looping animations while their element is off screen
+  const onScreen = new WeakMap();
+  const vis = new IntersectionObserver(es => es.forEach(e => onScreen.set(e.target, e.isIntersecting)));
+  const inView = (el) => { if (!onScreen.has(el)) { onScreen.set(el, false); vis.observe(el); } return onScreen.get(el); };
+
+
   // ---------- squarified treemap (Bruls, Huizing & van Wijk), as in the app ----------
   function squarify(values, x, y, w, h) {
     const total = values.reduce((a, b) => a + b.v, 0) || 1;
@@ -62,7 +68,7 @@
     addEventListener("resize", () => draw(), { passive: true });
     if (!reduce) {
       setInterval(() => {
-        if (document.hidden) return;
+        if (document.hidden || !inView(tree)) return;
         // highlight one block, then send it to the Trash and let the rest take the room
         const candidates = data.filter(d => d.v > 10);
         const pick = candidates[Math.floor(Math.random() * candidates.length)];
@@ -116,6 +122,7 @@
     const to = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), suf = el.dataset.suffix || "";
     const fmt = new Intl.NumberFormat(document.documentElement.lang, { minimumFractionDigits: dec, maximumFractionDigits: dec });
     const host = el.closest("[data-enter]") || el;
+    if (!reduce) el.textContent = fmt.format(0) + suf;
     host.addEventListener("enter", () => {
       if (reduce) { el.textContent = fmt.format(to) + suf; return; }
       const t0 = performance.now(), dur = 1500;
@@ -166,7 +173,7 @@
       setTimeout(() => { items.forEach(li => li.classList.remove("on", "out")); }, 300 + items.length * 260 + 900 + items.length * 90 + 1300);
     };
     ul.closest("[data-enter]").addEventListener("enter", () => {
-      run(); if (!reduce) setInterval(() => !document.hidden && run(), 300 + items.length * 350 + 3600);
+      run(); if (!reduce) setInterval(() => !document.hidden && inView(ul) && run(), 300 + items.length * 350 + 3600);
     });
     if (total) total.textContent = total.dataset.v;
   }
@@ -177,28 +184,37 @@
     const pairs = [[0, 5], [2, 7], [1, 6], [3, 4]];
     let k = 0;
     setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || !inView(dupes[0])) return;
       dupes.forEach(d => d.classList.remove("same"));
       pairs[k % pairs.length].forEach(i => dupes[i].classList.add("same"));
       k++;
     }, 1600);
   }
 
-  // ---------- showcase tabs (auto-advance, pause on hover) ----------
+  // ---------- showcase tabs (auto-advance until the user picks one; pause on hover/focus) ----------
   const show = $(".show");
   if (show) {
     const tabs = $$(".tab", show), imgs = $$(".screens img", show), cap = $(".caption", show);
-    let cur = 0, timer;
+    let cur = 0, timer, manual = reduce;
     const go = (i) => {
       cur = i;
-      tabs.forEach((t, j) => { t.setAttribute("aria-selected", j === i); const p = $(".prog", t); p.style.animation = "none"; p.offsetWidth; p.style.animation = ""; });
-      imgs.forEach((im, j) => im.classList.toggle("on", j === i));
+      tabs.forEach((t, j) => { t.setAttribute("aria-selected", j === i); t.tabIndex = j === i ? 0 : -1; const p = $(".prog", t); p.style.animation = "none"; p.offsetWidth; p.style.animation = manual ? "none" : ""; });
+      imgs.forEach((im, j) => { im.classList.toggle("on", j === i); j === i ? im.removeAttribute("aria-hidden") : im.setAttribute("aria-hidden", "true"); });
       cap.textContent = tabs[i].dataset.caption;
-      clearTimeout(timer); if (!reduce) timer = setTimeout(() => !show.classList.contains("paused") && go((cur + 1) % tabs.length), 6000);
+      clearTimeout(timer);
+      if (!manual) timer = setTimeout(() => (show.classList.contains("paused") || document.hidden || !inView(show)) ? go(cur) : go((cur + 1) % tabs.length), 6000);
     };
-    tabs.forEach((t, i) => t.addEventListener("click", () => go(i)));
-    show.addEventListener("pointerenter", () => show.classList.add("paused"));
-    show.addEventListener("pointerleave", () => { show.classList.remove("paused"); go(cur); });
+    const pick = (i) => { manual = true; go(i); tabs[i].focus(); };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => pick(i));
+      t.addEventListener("keydown", (e) => {
+        const n = tabs.length, k = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+        if (k !== undefined) { e.preventDefault(); pick(k); }
+      });
+    });
+    const pause = () => show.classList.add("paused"), resume = () => show.classList.remove("paused");
+    show.addEventListener("pointerenter", pause); show.addEventListener("pointerleave", resume);
+    show.addEventListener("focusin", pause); show.addEventListener("focusout", resume);
     go(0);
   }
 
