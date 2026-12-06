@@ -6,6 +6,22 @@
     <description>Legroom updates</description>
     <language>en</language>
     <item>
+      <title>Legroom 1.0.9</title>
+      <pubDate>Sun, 06 Dec 2026 14:11:40 GMT</pubDate>
+      <sparkle:version>20</sparkle:version>
+      <sparkle:shortVersionString>1.0.9</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/rafabittt/legroom/releases/tag/v1.0.9</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h3>Legroom 1.0.9</h3>
+<ul>
+<li><b>Works with VoiceOver and the keyboard.</b> The press-and-hold scan button, the map tiles, list rows and summary cards can now be reached and used with VoiceOver and the keyboard, with a visible focus ring.</li>
+<li><b>Easier to read.</b> Map labels now use dark text on every color, and the "moved to Trash" notice has stronger contrast and is announced by VoiceOver.</li>
+<li><b>Calmer motion.</b> Switching screens is a simple fade, springs no longer bounce, cards no longer tilt on hover, and the remaining animations follow Reduce Motion.</li>
+</ul>
+]]></description>
+      <enclosure url="https://github.com/rafabittt/legroom/releases/download/v1.0.9/Legroom-1.0.9.dmg" length="5534797" type="application/octet-stream" sparkle:edSignature="SjoxdX/G1bss8kSRp/o+jVG2njPSd8LNnDMCRuDO/0WTo3uotiG4rXbtB0jjNh1YWnTVmJiq8taiOP6YsHrhDg=="/>
+    </item>
+    <item>
       <title>Legroom 1.0.8</title>
       <pubDate>Fri, 04 Dec 2026 23:40:58 GMT</pubDate>
       <sparkle:version>19</sparkle:version>
