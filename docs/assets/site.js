@@ -67,8 +67,11 @@
     draw();
     addEventListener("resize", () => draw(), { passive: true });
     if (!reduce) {
-      setInterval(() => {
+      // a few blocks go to the Trash once, then the hero holds still
+      let left = 4;
+      const iv = setInterval(() => {
         if (document.hidden || !inView(tree)) return;
+        if (left-- <= 0) return clearInterval(iv);
         // highlight one block, then send it to the Trash and let the rest take the room
         const candidates = data.filter(d => d.v > 10);
         const pick = candidates[Math.floor(Math.random() * candidates.length)];
@@ -90,21 +93,6 @@
   const nav = $(".nav");
   const onScroll = () => nav && nav.classList.toggle("scrolled", scrollY > 30);
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
-
-  // ---------- hero window: tilt flattens as it scrolls into view ----------
-  const win = $(".window");
-  if (win && !reduce) {
-    let ticking = false;
-    const tilt = () => {
-      ticking = false;
-      const r = win.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, 1 - (r.top - innerHeight * .18) / (innerHeight * .7)));
-      win.style.setProperty("--tilt", (18 * (1 - p)).toFixed(2) + "deg");
-      win.style.setProperty("--scale", (.94 + .06 * p).toFixed(3));
-    };
-    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(tilt); } }, { passive: true });
-    tilt();
-  }
 
   // ---------- reveal + per-section triggers ----------
   const io = new IntersectionObserver((entries) => {
@@ -131,13 +119,6 @@
       requestAnimationFrame(step);
     });
   });
-
-  // ---------- bento: cursor spotlight ----------
-  $$(".cell").forEach(c => c.addEventListener("pointermove", (e) => {
-    const r = c.getBoundingClientRect();
-    c.style.setProperty("--mx", e.clientX - r.left + "px");
-    c.style.setProperty("--my", e.clientY - r.top + "px");
-  }));
 
   // ---------- bento: mini treemap with labels; hover a block to "drill in" ----------
   const mini = $(".mini-tree");
@@ -173,7 +154,7 @@
       setTimeout(() => { items.forEach(li => li.classList.remove("on", "out")); }, 300 + items.length * 260 + 900 + items.length * 90 + 1300);
     };
     ul.closest("[data-enter]").addEventListener("enter", () => {
-      run(); if (!reduce) setInterval(() => !document.hidden && inView(ul) && run(), 300 + items.length * 350 + 3600);
+      run();
     });
     if (total) total.textContent = total.dataset.v;
   }
@@ -182,20 +163,19 @@
   const dupes = $$(".dupe");
   if (dupes.length && !reduce) {
     const pairs = [[0, 5], [2, 7], [1, 6], [3, 4]];
-    let k = 0;
-    setInterval(() => {
-      if (document.hidden || !inView(dupes[0])) return;
-      dupes.forEach(d => d.classList.remove("same"));
-      pairs[k % pairs.length].forEach(i => dupes[i].classList.add("same"));
-      k++;
-    }, 1600);
+    // one pass through the pairs when the card comes into view, then all pairs stay marked
+    dupes[0].closest("article").setAttribute("data-enter", "");
+    io.observe(dupes[0].closest("article"));
+    dupes[0].closest("article").addEventListener("enter", () => {
+      pairs.forEach((p, k) => setTimeout(() => p.forEach(i => dupes[i].classList.add("same")), 400 + k * 500));
+    });
   }
 
   // ---------- showcase tabs (auto-advance until the user picks one; pause on hover/focus) ----------
   const show = $(".show");
   if (show) {
     const tabs = $$(".tab", show), imgs = $$(".screens img", show), cap = $(".caption", show);
-    let cur = 0, timer, manual = reduce;
+    let cur = 0, timer, manual = true;   // Grafite: nothing moves on its own
     const go = (i) => {
       cur = i;
       tabs.forEach((t, j) => { t.setAttribute("aria-selected", j === i); t.tabIndex = j === i ? 0 : -1; const p = $(".prog", t); p.style.animation = "none"; p.offsetWidth; p.style.animation = manual ? "none" : ""; });
