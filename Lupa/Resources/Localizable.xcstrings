@@ -3054,13 +3054,24 @@
         }
       }
     },
-    "Legroom · a **Marcaí** app": {
-      "comment": "Signature at the bottom of the sidebar. Marcaí is the company name; keep the ** around it.",
+    "Legroom · by **rafabittt**": {
+      "comment": "Signature at the bottom of the sidebar. rafabittt is the developer's GitHub name; keep it and the ** around it.",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legroom · um app da **Marcaí**"
+            "value": "Legroom · by **rafabittt**"
+          }
+        }
+      }
+    },
+    "Opens the developer's GitHub profile": {
+      "comment": "Accessibility hint of the sidebar signature.",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre o perfil do desenvolvedor no GitHub"
           }
         }
       }

@@ -17,7 +17,7 @@ OUT = os.path.join(ROOT, "docs")
 SITE = "https://rafabittt.github.io/legroom/"
 REPO = "https://github.com/rafabittt/legroom"
 LATEST = REPO + "/releases/latest"
-VERSION = "1.0.11"   # fallback; the page reads the latest release from the GitHub API
+VERSION = "1.0.12"   # fallback; the page reads the latest release from the GitHub API
 SIZE = "5.5 MB"
 
 APPLE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.8c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.14.84-1.23 1.18-2.42 1.2-2.48-.03-.01-2.3-.88-2.32-3.5zM14.2 6.33c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.21z"/></svg>'
@@ -47,7 +47,7 @@ EN = dict(
     h1='Give your Mac some <em>legroom</em>.',
     lead="See what's filling your disk, clean up what your Mac recreates on its own, and uninstall apps completely. Everything goes to the Trash. Nothing runs without you.",
     cta="Download for Mac", cta2="View on GitHub",
-    meta='Version <span data-version>{v}</span> · <span data-size>{s}</span> · Apple silicon &amp; Intel · Notarized by Apple',
+    meta='Version <span data-version>{v}</span> · <span data-size>{s}</span> · Apple silicon &amp; Intel · Notarized by Apple · by <a href="https://github.com/rafabittt">rafabittt</a>',
     shot_alt="Legroom's Overview: disk health, memory, CPU with temperature, network and space freed so far",
     chip1='<span class="n">−2.12 GB</span> moved to the Trash', chip2='Disk is healthy · <span class="n">178 GB</span> free',
     trust=["Notarized by Apple", "Everything goes to the Trash", "No telemetry, no account", "MIT licensed"],
@@ -91,7 +91,7 @@ EN = dict(
          ("Why isn't it on the Mac App Store?", "The App Store requires the sandbox, which makes a full disk scan, the process list and complete uninstalls impossible."),
          ("Can a coding agent check what I'm about to clean?", "Yes. In Cleanup, choose Select Everything and Ask a Coding Agent…. Legroom writes a prompt with every item's path, size, date and what it is, for Claude Code, Codex or another coding agent on your Mac. The agent checks, read-only, whether anything matters to your apps, projects or automations; pasting its answer back only unchecks what it says to keep. Legroom itself sends nothing, but your agent may send the prompt, including file paths, to its AI service."),
          ("How do updates work?", "Legroom › Check for Updates…, or automatic checks if you allow them. Updates are the same notarized releases published on GitHub.")],
-    foot_made="Made in Brazil by Rafael Bittencourt.", foot_links=[("GitHub", REPO), ("Releases", REPO + "/releases"), ("Issues", REPO + "/issues"), ("License", REPO + "/blob/main/LICENSE")],
+    foot_made='Developed in Brazil by <a href="https://github.com/rafabittt">Rafael Bittencourt (@rafabittt)</a>.', foot_links=[("GitHub", REPO), ("Releases", REPO + "/releases"), ("Issues", REPO + "/issues"), ("License", REPO + "/blob/main/LICENSE")],
 )
 
 PT = dict(
@@ -108,7 +108,7 @@ PT = dict(
     h1='Seu Mac com <em>folga</em> de novo.',
     lead="Veja o que ocupa o disco, limpe o que o Mac recria sozinho e desinstale apps por completo. Tudo vai para o Lixo. Nada roda sem você.",
     cta="Baixar para Mac", cta2="Ver no GitHub",
-    meta='Versão <span data-version>{v}</span> · <span data-size>{s}</span> · Apple silicon e Intel · Notarizado pela Apple',
+    meta='Versão <span data-version>{v}</span> · <span data-size>{s}</span> · Apple silicon e Intel · Notarizado pela Apple · by <a href="https://github.com/rafabittt">rafabittt</a>',
     shot_alt="Resumo do Legroom: saúde do disco, memória, processador com temperatura, rede e espaço já liberado",
     chip1='<span class="n">−2,12 GB</span> foram para o Lixo', chip2='Disco saudável · <span class="n">178 GB</span> livres',
     trust=["Notarizado pela Apple", "Tudo vai para o Lixo", "Sem telemetria, sem conta", "Licença MIT"],
@@ -152,7 +152,7 @@ PT = dict(
          ("Por que não está na Mac App Store?", "A App Store exige sandbox, o que impede ler o disco inteiro, listar processos e desinstalar apps por completo."),
          ("Um agente de código pode conferir o que vou limpar?", "Sim. Na Limpeza, escolha Selecionar tudo e perguntar a um agente de código…. O Legroom monta um prompt com o caminho, o tamanho, a data e o que é cada item, para o Claude Code, o Codex ou outro agente de código no seu Mac. O agente confere, só lendo, se algo importa para seus apps, projetos ou automações; colar a resposta de volta só desmarca o que ele mandar manter. O próprio Legroom não envia nada, mas o agente pode enviar o prompt, com os caminhos dos arquivos, ao serviço de IA dele."),
          ("Como funcionam as atualizações?", "Legroom › Procurar Atualizações…, ou verificação automática se você permitir. São as mesmas versões notarizadas publicadas no GitHub.")],
-    foot_made="Feito no Brasil por Rafael Bittencourt.", foot_links=[("GitHub", REPO), ("Versões", REPO + "/releases"), ("Issues", REPO + "/issues"), ("Licença", REPO + "/blob/main/LICENSE")],
+    foot_made='Desenvolvido no Brasil por <a href="https://github.com/rafabittt">Rafael Bittencourt (@rafabittt)</a>.', foot_links=[("GitHub", REPO), ("Versões", REPO + "/releases"), ("Issues", REPO + "/issues"), ("Licença", REPO + "/blob/main/LICENSE")],
 )
 
 
@@ -192,7 +192,7 @@ def page(t):
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "description": t["desc"], "url": canonical, "downloadUrl": LATEST,
         "license": "https://opensource.org/licenses/MIT", "codeRepository": REPO, "inLanguage": t["lang"],
-        "image": SITE + "assets/og.png", "author": {"@type": "Person", "name": "Rafael Bittencourt"},
+        "image": SITE + "assets/og.png", "author": {"@type": "Person", "name": "Rafael Bittencourt", "alternateName": "rafabittt", "url": "https://github.com/rafabittt"},
     }, {
         "@type": "FAQPage", "inLanguage": t["lang"],
         "mainEntity": [{"@type": "Question", "name": x[0], "acceptedAnswer": {"@type": "Answer", "text": x[1]}} for x in t["faq"]],
@@ -359,7 +359,7 @@ def page(t):
 </main>
 
 <footer>
-  <div class="wrap foot"><span>{e(t['foot_made'])} {e(t['tm'])}</span><nav aria-label="Footer">{foot}<a href="{R}{t['other']}" hreflang="{t['other_hreflang']}">{e(t['other_label'])}</a></nav></div>
+  <div class="wrap foot"><span>{t['foot_made']} {e(t['tm'])}</span><nav aria-label="Footer">{foot}<a href="{R}{t['other']}" hreflang="{t['other_hreflang']}">{e(t['other_label'])}</a></nav></div>
   <div class="giant" aria-hidden="true">Legroom</div>
 </footer>
 <script src="{R}assets/site.js?v={asset_v("site.js")}" defer></script>
