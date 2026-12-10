@@ -39,7 +39,7 @@ struct SidebarView: View {
                 FullDiskAccessHint().padding(10)
             }
             AppearanceFooter().padding(.horizontal, 12).padding(.bottom, 9)
-            MarcaiSignature().padding(.horizontal, 16).padding(.bottom, 12)
+            AuthorSignature().padding(.horizontal, 16).padding(.bottom, 12)
         }
         .frame(width: 232)
         .frame(maxHeight: .infinity)
@@ -205,13 +205,17 @@ struct FullDiskAccessHint: View {
 }
 
 
-/// Last line of the sidebar: who makes the app. Every Marcaí app ends its
-/// sidebar with this line; it's part of the Grafite sidebar.
-struct MarcaiSignature: View {
+/// Last line of the sidebar: who makes the app, linking to the author's GitHub profile.
+struct AuthorSignature: View {
     var body: some View {
-        Text("Legroom · a **Marcaí** app")
-            .font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        Link(destination: URL(string: "https://github.com/rafabittt")!) {
+            Text("Legroom · by **rafabittt**")
+                .font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(.plain)
+        .help("github.com/rafabittt")
+        .accessibilityHint(Text("Opens the developer's GitHub profile"))
     }
 }
 
