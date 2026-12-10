@@ -12,6 +12,7 @@ struct ContentView: View {
             HStack(spacing: 4) {
                 SidebarView()
                 VStack(spacing: 0) {
+                    UpdateBannerView()
                     if state.goal != .home && state.goal != .security { VolumeHeaderView() }
                     Group {
                         if state.goal == .home {

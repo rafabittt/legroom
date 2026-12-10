@@ -126,8 +126,8 @@ targets:
         ENABLE_APP_SANDBOX: YES
         SKIP_INSTALL: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"
-  # Swift Testing checks for the code that decides what may go to the Trash and how
-  # system tools are run. It compiles those files on its own (no app host needed).
+  # Swift Testing checks for the code that decides what may go to the Trash, how
+  # system tools are run, and what the update banner shows. It compiles those files on its own (no app host needed).
   LegroomTests:
     type: bundle.unit-test
     platform: macOS
@@ -138,6 +138,7 @@ targets:
       - path: Lupa/Models/AgentReview.swift
       - path: Lupa/Models/TrashMover.swift
       - path: Lupa/App/Trail.swift
+      - path: Lupa/App/UpdateBanner.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.rafabitt.legroom.tests
