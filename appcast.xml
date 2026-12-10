@@ -6,6 +6,21 @@
     <description>Legroom updates</description>
     <language>en</language>
     <item>
+      <title>Legroom 1.0.11</title>
+      <pubDate>Thu, 10 Dec 2026 14:59:09 GMT</pubDate>
+      <sparkle:version>22</sparkle:version>
+      <sparkle:shortVersionString>1.0.11</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/rafabittt/legroom/releases/tag/v1.0.11</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h3>Legroom 1.0.11</h3>
+<ul>
+<li><b>New versions show up inside Legroom.</b> When an update is out, a small banner at the top of the window says so. <b>Update and Restart</b> installs it and reopens Legroom; the × hides it until the next launch. No update window pops up in the middle of a cleanup anymore.</li>
+<li><b>Already downloaded? One click.</b> If Legroom downloaded the update in the background, the banner installs it right away and restarts.</li>
+</ul>
+]]></description>
+      <enclosure url="https://github.com/rafabittt/legroom/releases/download/v1.0.11/Legroom-1.0.11.dmg" length="5583080" type="application/octet-stream" sparkle:edSignature="HQK6heACJZXBwP8Bp7AJNt8oVke7M6NbpPD6wayLeMWuI43P8c6jCiRzAl5lPvimM4AYgxK5otN3Rx3vhcscBQ=="/>
+    </item>
+    <item>
       <title>Legroom 1.0.10</title>
       <pubDate>Thu, 10 Dec 2026 14:47:11 GMT</pubDate>
       <sparkle:version>21</sparkle:version>
