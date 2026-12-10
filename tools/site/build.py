@@ -48,6 +48,7 @@ EN = dict(
     lead="See what's filling your disk, clean up what your Mac recreates on its own, and uninstall apps completely. Everything goes to the Trash. Nothing runs without you.",
     cta="Download for Mac", cta2="View on GitHub",
     meta='Version <span data-version>{v}</span> · <span data-size>{s}</span> · Apple silicon &amp; Intel · Notarized by Apple · by <a href="https://github.com/rafabittt">rafabittt</a>',
+    og_alt="Legroom: Give your Mac some legroom. Free and open source, macOS 14 or later, with a preview of the disk and space freed cards",
     shot_alt="Legroom's Overview: disk health, memory, CPU with temperature, network and space freed so far",
     chip1='<span class="n">−2.12 GB</span> moved to the Trash', chip2='Disk is healthy · <span class="n">178 GB</span> free',
     trust=["Notarized by Apple", "Everything goes to the Trash", "No telemetry, no account", "MIT licensed"],
@@ -109,6 +110,7 @@ PT = dict(
     lead="Veja o que ocupa o disco, limpe o que o Mac recria sozinho e desinstale apps por completo. Tudo vai para o Lixo. Nada roda sem você.",
     cta="Baixar para Mac", cta2="Ver no GitHub",
     meta='Versão <span data-version>{v}</span> · <span data-size>{s}</span> · Apple silicon e Intel · Notarizado pela Apple · by <a href="https://github.com/rafabittt">rafabittt</a>',
+    og_alt="Legroom: Give your Mac some legroom. Grátis e open source, macOS 14 ou mais recente, com uma prévia dos cartões de disco e de espaço liberado",
     shot_alt="Resumo do Legroom: saúde do disco, memória, processador com temperatura, rede e espaço já liberado",
     chip1='<span class="n">−2,12 GB</span> foram para o Lixo', chip2='Disco saudável · <span class="n">178 GB</span> livres',
     trust=["Notarizado pela Apple", "Tudo vai para o Lixo", "Sem telemetria, sem conta", "Licença MIT"],
@@ -230,7 +232,7 @@ def page(t):
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{e(t['shot_alt'])}">
+<meta property="og:image:alt" content="{e(t['og_alt'])}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(t['title'])}">
 <meta name="twitter:description" content="{e(t['desc'])}">
