@@ -51,8 +51,8 @@ targets:
       properties:
         CFBundleName: Legroom
         CFBundleDisplayName: Legroom
-        CFBundleShortVersionString: "1.0.9"
-        CFBundleVersion: "20"
+        CFBundleShortVersionString: "1.0.10"
+        CFBundleVersion: "21"
         LSMinimumSystemVersion: "14.0"
         LSApplicationCategoryType: public.app-category.utilities
         NSPrincipalClass: NSApplication
@@ -105,8 +105,8 @@ targets:
       properties:
         CFBundleName: Legroom
         CFBundleDisplayName: Legroom
-        CFBundleShortVersionString: "1.0.9"
-        CFBundleVersion: "20"
+        CFBundleShortVersionString: "1.0.10"
+        CFBundleVersion: "21"
         LSMinimumSystemVersion: "14.0"
         NSHumanReadableCopyright: "© 2026 Rafael Bittencourt. MIT License."
         NSExtension:
