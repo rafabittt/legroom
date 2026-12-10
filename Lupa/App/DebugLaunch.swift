@@ -27,6 +27,7 @@ import SwiftUI
 ///   --star-prompt          shows the GitHub star request now (normally once a day from the second day)
 ///   --collapsed            Cleanup opens with every group closed, so a screenshot shows no file paths
 ///   --agent-review         with --snapshot, renders the "Ask a Coding Agent" sheet with example items (no real paths)
+///   --app-management       shows the "Allow Legroom to Remove Apps" alert with example items (moves nothing)
 enum DebugLaunch {
     static let verbose = CommandLine.arguments.contains("--verbose")
     /// `--collapsed`: Cleanup opens with every group closed (for public screenshots).
@@ -55,6 +56,10 @@ enum DebugLaunch {
             return args[i + 1]
         }
         if let h = value("--health"), let f = Double(h) { state.healthOverride = f }
+        if args.contains("--app-management") {
+            state.appManagementBlock = .init(items: ["~/Library/Containers/com.example.app", "~/Library/Group Containers/ABCDE12345.com.example.app"],
+                                             otherFailures: [])
+        }
         let goalFlag = value("--goal").flatMap { Goal(rawValue: $0) }
         state.debugOpenMetric = value("--popover")
         let snapshot = value("--snapshot")

@@ -136,6 +136,8 @@ targets:
       - path: Lupa/Models/TrashGuard.swift
       - path: Lupa/Models/SystemTool.swift
       - path: Lupa/Models/AgentReview.swift
+      - path: Lupa/Models/TrashMover.swift
+      - path: Lupa/App/Trail.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.rafabitt.legroom.tests
