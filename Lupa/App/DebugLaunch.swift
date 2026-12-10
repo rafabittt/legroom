@@ -28,12 +28,15 @@ import SwiftUI
 ///   --collapsed            Cleanup opens with every group closed, so a screenshot shows no file paths
 ///   --agent-review         with --snapshot, renders the "Ask a Coding Agent" sheet with example items (no real paths)
 ///   --app-management       shows the "Allow Legroom to Remove Apps" alert with example items (moves nothing)
+///   --update-banner        shows the "update available" banner with a made-up next version (installs nothing)
 enum DebugLaunch {
     static let verbose = CommandLine.arguments.contains("--verbose")
     /// `--collapsed`: Cleanup opens with every group closed (for public screenshots).
     static let collapsed = CommandLine.arguments.contains("--collapsed")
     /// `--agent-review`: with --snapshot, renders the "Ask a Coding Agent" sheet with example items.
     static let agentReview = CommandLine.arguments.contains("--agent-review")
+    /// `--update-banner`: shows the update banner with a made-up version, for screenshots.
+    static let updateBanner = CommandLine.arguments.contains("--update-banner")
     static func verboseLog(_ s: @autoclosure () -> String) { if verbose { log(s()) } }
 
     /// Called in the App's init, before any view: registers `--appearance`

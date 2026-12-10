@@ -2451,6 +2451,16 @@
         }
       }
     },
+    "Hide until Legroom opens again": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar até o Legroom abrir de novo"
+          }
+        }
+      }
+    },
     "Hold for %@ seconds to start.": {
       "localizations": {
         "pt-BR": {
@@ -2744,6 +2754,16 @@
         }
       }
     },
+    "It was downloaded in the background and installs when Legroom quits. Update now to restart right away.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A atualização já foi baixada e é instalada quando o Legroom fecha. Atualize agora para reiniciar na hora."
+          }
+        }
+      }
+    },
     "It's running low on space.": {
       "localizations": {
         "pt-BR": {
@@ -2943,6 +2963,26 @@
     "Legroom": {
       "localizations": {},
       "shouldTranslate": false
+    },
+    "Legroom %@ is available.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Legroom %@ está disponível."
+          }
+        }
+      }
+    },
+    "Legroom %@ is ready to install.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Legroom %@ está pronto para instalar."
+          }
+        }
+      }
     },
     "Legroom is free and open source. A star on GitHub helps more people find it.": {
       "localizations": {
@@ -5413,6 +5453,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sem uso há 6 meses"
+          }
+        }
+      }
+    },
+    "Update and Restart": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar e reiniciar"
           }
         }
       }
