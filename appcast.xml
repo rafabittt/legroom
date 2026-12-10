@@ -6,6 +6,21 @@
     <description>Legroom updates</description>
     <language>en</language>
     <item>
+      <title>Legroom 1.0.12</title>
+      <pubDate>Thu, 10 Dec 2026 15:34:57 GMT</pubDate>
+      <sparkle:version>23</sparkle:version>
+      <sparkle:shortVersionString>1.0.12</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/rafabittt/legroom/releases/tag/v1.0.12</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h3>Legroom 1.0.12</h3>
+<ul>
+<li><b>New signature in the sidebar.</b> The bottom of the sidebar now reads <b>Legroom · by rafabittt</b>. Click it to open the developer's GitHub profile.</li>
+<li><b>Website credits.</b> The Legroom website now names the developer, Rafael Bittencourt (@rafabittt), and always shows the latest version to download.</li>
+</ul>
+]]></description>
+      <enclosure url="https://github.com/rafabittt/legroom/releases/download/v1.0.12/Legroom-1.0.12.dmg" length="5584225" type="application/octet-stream" sparkle:edSignature="R2gNYNxXjg2zaRG3RhhU24DEKB52j1CmX3zaXck4yQ4tNIiBGiJzcS88VMcQoBnTFUe7MU5Hbc5CqKn1pZnGDQ=="/>
+    </item>
+    <item>
       <title>Legroom 1.0.11</title>
       <pubDate>Thu, 10 Dec 2026 14:59:09 GMT</pubDate>
       <sparkle:version>22</sparkle:version>
