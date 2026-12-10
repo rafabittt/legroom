@@ -6,6 +6,21 @@
     <description>Legroom updates</description>
     <language>en</language>
     <item>
+      <title>Legroom 1.0.10</title>
+      <pubDate>Thu, 10 Dec 2026 14:47:11 GMT</pubDate>
+      <sparkle:version>21</sparkle:version>
+      <sparkle:shortVersionString>1.0.10</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/rafabittt/legroom/releases/tag/v1.0.10</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h3>Legroom 1.0.10</h3>
+<ul>
+<li><b>Clear help when an app can't be removed.</b> macOS only lets Legroom move other apps (and their sandbox folders) to the Trash after you allow it under Privacy &amp; Security › App Management. When that permission is missing, Legroom now explains it, lists what stayed in place, and opens the right Settings page with one click.</li>
+<li><b>No more confusing Finder errors.</b> Items that need App Management are no longer handed to the Finder fallback, which failed with a technical message.</li>
+</ul>
+]]></description>
+      <enclosure url="https://github.com/rafabittt/legroom/releases/download/v1.0.10/Legroom-1.0.10.dmg" length="5548607" type="application/octet-stream" sparkle:edSignature="ueEEnU0dtebGrza8H0bHci3Oaw1CV1qbEuGeMj2RdNqTCnCWrMZoaF1WNpx1n/xCqJyLvngyzIWsNJP4RMijDA=="/>
+    </item>
+    <item>
       <title>Legroom 1.0.9</title>
       <pubDate>Sun, 06 Dec 2026 14:11:40 GMT</pubDate>
       <sparkle:version>20</sparkle:version>
