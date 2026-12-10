@@ -45,6 +45,16 @@ struct ContentView: View {
         } message: {
             Text(state.errorMessage ?? "")
         }
+        .alert("Allow Legroom to Remove Apps", isPresented: Binding(get: { state.appManagementBlock != nil },
+                                                                   set: { if !$0 { state.appManagementBlock = nil } })) {
+            Button("Open App Management") {
+                state.appManagementBlock = nil
+                state.openAppManagementSettings()
+            }
+            Button("Not Now", role: .cancel) { state.appManagementBlock = nil }
+        } message: {
+            Text(state.appManagementBlock?.message ?? "")
+        }
         .confirmationDialog(
             trashTitle,
             isPresented: Binding(get: { !state.pendingTrash.isEmpty },

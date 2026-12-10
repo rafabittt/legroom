@@ -864,6 +864,16 @@
         }
       }
     },
+    "Allow Legroom to Remove Apps": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permita que o Legroom remova apps"
+          }
+        }
+      }
+    },
     "Allow Legroom to lock the keyboard": {
       "localizations": {
         "pt-BR": {
@@ -3698,6 +3708,16 @@
         }
       }
     },
+    "Not moved:": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficaram no lugar:"
+          }
+        }
+      }
+    },
     "Nothing has built up here": {
       "localizations": {
         "pt-BR": {
@@ -3875,6 +3895,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Só o que o Mac recria sozinho, sem alterações há dias e sem app aberto usando. O resto você decide."
+          }
+        }
+      }
+    },
+    "Open App Management": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Gerenciamento de Apps"
           }
         }
       }
@@ -6221,6 +6251,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "O macOS em si. Protegido e somente leitura; o tamanho é fixo e não há o que limpar aqui."
+          }
+        }
+      }
+    },
+    "macOS lets Legroom move other apps and their data folders to the Trash only with the App Management permission. Turn on Legroom in System Settings › Privacy & Security › App Management, then try again.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS só deixa o Legroom mover outros apps e as pastas de dados deles para o Lixo com a permissão Gerenciamento de Apps. Ative o Legroom em Ajustes do Sistema › Privacidade e Segurança › Gerenciamento de Apps e tente de novo."
           }
         }
       }

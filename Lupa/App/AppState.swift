@@ -47,6 +47,8 @@ final class AppState {
     var scanStarted: Date?
     var scanDuration: TimeInterval?
     var errorMessage: String?
+    /// Set when macOS refused to move apps or their data folders: Legroom needs App Management.
+    var appManagementBlock: AppManagementBlock?
     var showHidden = false
     var viewMode: ViewMode = .split
     var goal: Goal = .home
@@ -706,6 +708,23 @@ final class AppState {
 
     struct TrashItem { let url: URL; let bytes: Int64; let node: FileNode?; let label: String }
 
+    /// What macOS kept in place for lack of App Management, plus any other failure of the same run
+    /// (shown together, since only one alert can be on screen).
+    struct AppManagementBlock: Equatable {
+        let items: [String]
+        let otherFailures: [String]
+
+        var message: String {
+            var text = String(localized: "macOS lets Legroom move other apps and their data folders to the Trash only with the App Management permission. Turn on Legroom in System Settings › Privacy & Security › App Management, then try again.")
+            text += "\n\n" + String(localized: "Not moved:") + "\n" + items.prefix(5).joined(separator: "\n")
+            if items.count > 5 { text += "\n" + String(localized: "… and \(items.count - 5) more") }
+            if !otherFailures.isEmpty {
+                text += "\n\n" + String(localized: "Couldn't move to the Trash:") + "\n" + otherFailures.prefix(3).joined(separator: "\n")
+            }
+            return text
+        }
+    }
+
     /// Sends to the Trash. System-owned items (e.g. apps installed by a .pkg, in
     /// root-owned folders) go through the Finder, which asks for the administrator
     /// password in a macOS window and allows "Put Back" later, as if done in the Finder.
@@ -713,6 +732,7 @@ final class AppState {
         Trail.note("move to Trash: \(items.count) items")
         var moved = 0, bytes: Int64 = 0, failures: [String] = [], removedPaths: [String] = []
         var needsAdmin: [TrashItem] = []
+        var needsAppManagement: [TrashItem] = []
 
         func done(_ item: TrashItem) {
             bytes += item.bytes; moved += 1
@@ -740,8 +760,14 @@ final class AppState {
                 try FileManager.default.trashItem(at: item.url, resultingItemURL: nil)
                 done(item)
             } catch {
-                if TrashMover.isPermissionError(error) { needsAdmin.append(item) }
-                else { failures.append("\(item.label): \(error.localizedDescription)") }
+                if !TrashMover.isPermissionError(error) {
+                    failures.append("\(item.label): \(error.localizedDescription)")
+                } else if TrashMover.needsAppManagement(item.url.path, ownedByUser: TrashMover.isOwnedByUser(item.url)) {
+                    // Finder would fail too (and take the rest of its batch with it)
+                    needsAppManagement.append(item)
+                } else {
+                    needsAdmin.append(item)
+                }
             }
         }
         if !needsAdmin.isEmpty {
@@ -772,9 +798,16 @@ final class AppState {
                 if trashNotice == shown { trashNotice = nil }
             }
         }
-        if !failures.isEmpty {
+        if !needsAppManagement.isEmpty {
+            Trail.note("blocked by macOS, needs App Management: \(needsAppManagement.count) items")
+            appManagementBlock = AppManagementBlock(items: needsAppManagement.map(\.label), otherFailures: failures)
+        } else if !failures.isEmpty {
             errorMessage = String(localized: "Couldn't move to the Trash:") + "\n" + failures.prefix(5).joined(separator: "\n")
         }
+    }
+
+    func openAppManagementSettings() {
+        NSWorkspace.shared.open(TrashMover.appManagementSettings)
     }
 
     /// Deep link (v8): legroom://resumo, coming from the widget. Only navigates; never reads the disk.
