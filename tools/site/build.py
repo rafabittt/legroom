@@ -175,7 +175,8 @@ def page(t):
     ckitems = "".join(f'<div class="srow k{k}"><code>{e(lbl)}</code><span>{e(sub)}</span><em>{e(tag)}</em></div>' for lbl, sub, tag, k in t["ck_items"])
     rows = "".join(f'<div class="row"><b>{e(n)}{f"<span class=pill>{e(tag)}</span>" if tag else ""}</b><span>{e(s)}</span><div class="bar"><i style="--w:{w}%"></i></div></div>' for n, s, w, tag in t["cl_rows"])
     metrics = "".join(f'<div class="metric"><small>{e(n)}</small><b><span data-count="{v.replace(",", ".")}" data-dec="{1 if "," in v or "." in v else 0}">{v}</span><i>{suf}</i></b></div>' for n, v, suf in t["ov_m"])
-    dupes = "".join(f'<div class="dupe">{n}</div>' for n in ["IMG_2041", "report.pdf", "song.m4a", "deck.key", "deck.key", "IMG_2041", "song.m4a", "report.pdf"])
+    kinds = {"IMG_2041": "img", "report.pdf": "pdf", "song.m4a": "audio", "deck.key": "deck"}
+    dupes = "".join(f'<div class="dupe" data-k="{kinds[n]}"><i></i><span>{n}</span></div>' for n in ["IMG_2041", "report.pdf", "song.m4a", "deck.key", "deck.key", "IMG_2041", "song.m4a", "report.pdf"])
     tabs = "".join(f'<button class="tab" role="tab" id="tab-{k}" aria-controls="shot-{k}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}" data-caption="{e(c)}">{e(l)}<span class="prog"></span></button>' for i, (l, k, c) in enumerate(t["tabs"]))
     imgs = "".join(f'<img src="{R}assets/{k}-{lang_img}.webp" id="shot-{k}" role="tabpanel" aria-labelledby="tab-{k}" alt="{e(t['shot_prefix'])} {e(l)}. {e(c)}" width="1600" height="1085" loading="lazy" decoding="async"{" class=on" if i == 0 else ' aria-hidden="true"'}>' for i, (l, k, c) in enumerate(t["tabs"]))
     words = " ".join(f'<span class="w{" g" if g else ""}">{e(w)}</span>' for w, g in t["manifesto"])
