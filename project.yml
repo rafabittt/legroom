@@ -142,6 +142,10 @@ targets:
       - path: Lupa/App/Trail.swift
       - path: Lupa/App/UpdateBanner.swift
       - path: Lupa/App/FullDiskAccess.swift
+      # --demo-map's made-up tree, with the model types it is built from
+      - path: Lupa/Models/DemoData.swift
+      - path: Lupa/Models/FileNode.swift
+      - path: Lupa/Models/Volume.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.rafabitt.legroom.tests

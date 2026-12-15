@@ -104,7 +104,7 @@ final class AppState {
     /// True when the in-memory tree came from a saved scan.
     var mapRestored = false
     /// Saved scans, per volume (summaries only; the tree stays on disk).
-    var savedMaps: [String: SavedMapInfo] = MapStore.loadIndex()
+    var savedMaps: [String: SavedMapInfo] = DebugLaunch.demoMap ? [:] : MapStore.loadIndex()
     /// Opening the saved tree of the current volume.
     var restoringMap = false
     private var restoreToken: CancelToken?
@@ -149,7 +149,8 @@ final class AppState {
     }
 
     func refreshVolumes() {
-        volumes = Volume.mounted()
+        // --demo-map: only the made-up disk, never the real ones
+        volumes = DebugLaunch.demoMap ? [DemoData.volume] : Volume.mounted()
         if selectedSource == nil, let first = volumes.first {
             selectedSource = .volume(first)
         }
@@ -167,6 +168,7 @@ final class AppState {
     /// Scans only the goal's scopes, in parallel (up to 4 folders at a time),
     /// reusing Map subtrees when the Map already covers the scope.
     func runGoal(_ g: Goal) {
+        guard !DebugLaunch.demoMap else { return }   // the demo reads nothing from the disk
         Trail.note("goal scan: \(g.rawValue)")
         guard g != .map else { startScan(); return }
         guard g != .security else { runSecurityCheck(); return }
@@ -408,6 +410,7 @@ final class AppState {
     var isScanningCurrentGoal: Bool { goal == .map ? isScanning : goalScanning.contains(goal) }
 
     func select(_ source: ScanSource) {
+        guard !DebugLaunch.demoMap else { return }   // the demo keeps its made-up tree
         guard source != selectedSource || rootNode == nil else { return }
         cancelScan()
         selectedSource = source
@@ -424,7 +427,7 @@ final class AppState {
 
     func startScan() {
         Trail.note("map scan")
-        guard let source = selectedSource, !isScanning else { return }
+        guard !DebugLaunch.demoMap, let source = selectedSource, !isScanning else { return }
         let url = source.url
         let token = CancelToken()
         cancelToken = token
@@ -639,6 +642,7 @@ final class AppState {
 
     func requestTrash(_ node: FileNode) { requestTrash([node]) }
     func requestTrash(_ nodes: [FileNode]) {
+        guard !DebugLaunch.demoMap else { return }   // demo items aren't real files
         // apps only: opens the uninstall review, with the app's leftovers
         if !nodes.isEmpty, nodes.allSatisfy({ $0.category == .application }) {
             startUninstall(nodes)
