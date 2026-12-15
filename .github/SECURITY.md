@@ -11,7 +11,7 @@ Include the Legroom version, your macOS version, and the steps to reproduce. You
 
 ## Supported versions
 
-Only the latest release receives fixes. Updates are delivered through Sparkle and are signed with the project's update key and notarized by Apple.
+Only the latest release receives fixes. Updates are delivered through Sparkle and are signed with the project's update key; the app is signed with a Developer ID and notarized.
 
 ## Scope
 
