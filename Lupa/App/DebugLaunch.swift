@@ -28,6 +28,7 @@ import SwiftUI
 ///   --collapsed            Cleanup opens with every group closed, so a screenshot shows no file paths
 ///   --agent-review         with --snapshot, renders the "Ask a Coding Agent" sheet with example items (no real paths)
 ///   --app-management       shows the "Allow Legroom to Remove Apps" alert with example items (moves nothing)
+///   --fda-guide           shows the "Let Legroom Measure Every Folder" explanation (opens nothing)
 ///   --update-banner        shows the "update available" banner with a made-up next version (installs nothing)
 enum DebugLaunch {
     static let verbose = CommandLine.arguments.contains("--verbose")
@@ -63,6 +64,7 @@ enum DebugLaunch {
             state.appManagementBlock = .init(items: ["~/Library/Containers/com.example.app", "~/Library/Group Containers/ABCDE12345.com.example.app"],
                                              otherFailures: [])
         }
+        if args.contains("--fda-guide") { state.showFullDiskAccessGuide = true }
         let goalFlag = value("--goal").flatMap { Goal(rawValue: $0) }
         state.debugOpenMetric = value("--popover")
         let snapshot = value("--snapshot")

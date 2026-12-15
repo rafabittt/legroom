@@ -49,6 +49,8 @@ final class AppState {
     var errorMessage: String?
     /// Set when macOS refused to move apps or their data folders: Legroom needs App Management.
     var appManagementBlock: AppManagementBlock?
+    /// Set when the user asks how to give Legroom Full Disk Access (explanation before Settings).
+    var showFullDiskAccessGuide = false
     var showHidden = false
     var viewMode: ViewMode = .split
     var goal: Goal = .home
@@ -834,8 +836,9 @@ final class AppState {
     }
 
     func openFullDiskAccessSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
-            NSWorkspace.shared.open(url)
+        let url = FullDiskAccess.settingsURL()
+        if !NSWorkspace.shared.open(url), let pane = URL(string: "x-apple.systempreferences:com.apple.preference.security") {
+            NSWorkspace.shared.open(pane)
         }
     }
 

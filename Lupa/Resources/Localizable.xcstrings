@@ -864,6 +864,16 @@
         }
       }
     },
+    "Allow Access…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir Acesso…"
+          }
+        }
+      }
+    },
     "Allow Legroom to Remove Apps": {
       "localizations": {
         "pt-BR": {
@@ -2621,6 +2631,26 @@
         }
       }
     },
+    "In System Settings › Privacy & Security, open Full Disk Access and choose Legroom from the list. You can allow every folder, or only the ones you want measured. Then come back and scan again.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em Ajustes do Sistema › Privacidade e Segurança, abra Acesso Total ao Disco e escolha o Legroom na lista. Você pode permitir todas as pastas ou só as que quer medir. Depois volte e analise de novo."
+          }
+        }
+      }
+    },
+    "In System Settings, turn on Legroom in the Full Disk Access list. If Legroom isn't there, click + and choose it in Applications. Then come back and scan again.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nos Ajustes do Sistema, ative o Legroom na lista Acesso Total ao Disco. Se o Legroom não estiver lá, clique em + e escolha-o em Aplicativos. Depois volte e analise de novo."
+          }
+        }
+      }
+    },
     "In the last scan, %@, Legroom found %@ that are safe to move to the Trash, out of %@ possible.": {
       "localizations": {
         "en": {
@@ -3024,6 +3054,16 @@
         }
       }
     },
+    "Legroom needs Full Disk Access to measure folders macOS keeps private, like Mail, Messages and other apps' data. Without it, those folders show as No Access and the map leaves them out.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Legroom precisa do Acesso Total ao Disco para medir as pastas que o macOS mantém privadas, como as do Mail, do Mensagens e os dados de outros apps. Sem ele, essas pastas aparecem como Sem permissão e ficam fora do mapa."
+          }
+        }
+      }
+    },
     "Legroom scans the disk once and answers the questions in the sidebar. Nothing runs on its own: the scan starts only when you hold the button. Nothing is deleted unless you ask, and removed items go to the Trash.": {
       "localizations": {
         "pt-BR": {
@@ -3061,6 +3101,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Legroom · by **rafabittt**"
+          }
+        }
+      }
+    },
+    "Let Legroom Measure Every Folder": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixe o Legroom medir todas as pastas"
           }
         }
       }
@@ -3996,16 +4046,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir Itens de Início"
-          }
-        }
-      }
-    },
-    "Open Privacy Settings": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir Ajustes de Privacidade"
           }
         }
       }
@@ -6312,6 +6352,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "O macOS em si. Protegido e somente leitura; o tamanho é fixo e não há o que limpar aqui."
+          }
+        }
+      }
+    },
+    "macOS kept %lld folders closed to Legroom. Allow access and scan again to see everything.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS deixou %lld pastas fechadas para o Legroom. Permita o acesso e analise de novo para ver tudo."
           }
         }
       }

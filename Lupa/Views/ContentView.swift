@@ -56,6 +56,16 @@ struct ContentView: View {
         } message: {
             Text(state.appManagementBlock?.message ?? "")
         }
+        .alert("Let Legroom Measure Every Folder", isPresented: Binding(get: { state.showFullDiskAccessGuide },
+                                                                       set: { state.showFullDiskAccessGuide = $0 })) {
+            Button("Open System Settings") {
+                state.showFullDiskAccessGuide = false
+                state.openFullDiskAccessSettings()
+            }
+            Button("Not Now", role: .cancel) { state.showFullDiskAccessGuide = false }
+        } message: {
+            Text(FullDiskAccess.guideMessage)
+        }
         .confirmationDialog(
             trashTitle,
             isPresented: Binding(get: { !state.pendingTrash.isEmpty },

@@ -11,7 +11,7 @@ packages:
   # Sparkle: in-app updates for apps distributed outside the App Store
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
-    from: 2.10.1
+    from: 2.11.0
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -64,6 +64,8 @@ targets:
         SUPublicEDKey: NflgF7VNoNBnvw7rPgAZHFKjIpDc9lGa1Z9uuZGtP0w=
         # check the update's EdDSA signature before unpacking it, not after
         SUVerifyUpdateBeforeExtraction: true
+        # updates are only ever the app itself, never an installer package
+        SUAllowsPackageUpdates: false
         # legroom://resumo (the widget opens the app on the Overview)
         CFBundleURLTypes:
           - CFBundleURLName: com.rafabitt.legroom
@@ -139,6 +141,7 @@ targets:
       - path: Lupa/Models/TrashMover.swift
       - path: Lupa/App/Trail.swift
       - path: Lupa/App/UpdateBanner.swift
+      - path: Lupa/App/FullDiskAccess.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.rafabitt.legroom.tests
