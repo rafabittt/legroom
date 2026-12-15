@@ -6,6 +6,23 @@
     <description>Legroom updates</description>
     <language>en</language>
     <item>
+      <title>Legroom 1.0.13</title>
+      <pubDate>Tue, 15 Dec 2026 18:47:49 GMT</pubDate>
+      <sparkle:version>24</sparkle:version>
+      <sparkle:shortVersionString>1.0.13</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/rafabittt/legroom/releases/tag/v1.0.13</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h3>Legroom 1.0.13</h3>
+<ul>
+<li><b>Ready for macOS 27.3.</b> macOS 27.3 changes how Full Disk Access is given. Legroom now opens the right place in System Settings on every macOS version.</li>
+<li><b>Clearer Full Disk Access steps.</b> "Allow Access…" first explains what the access is for and the exact steps, then opens System Settings. The sidebar note disappears on its own when you come back with access turned on.</li>
+<li><b>Only some folders? Fine.</b> On macOS 27.3 you can allow just some folders. Legroom measures everything it can open and marks the rest as No Access.</li>
+<li><b>Safer updates.</b> Built-in updates now use Sparkle 2.11.0 and only ever install the Legroom app itself, never an installer package.</li>
+</ul>
+]]></description>
+      <enclosure url="https://github.com/rafabittt/legroom/releases/download/v1.0.13/Legroom-1.0.13.dmg" length="5603728" type="application/octet-stream" sparkle:edSignature="fyFzWu3QqfEoeTAYC/wPm6GpW6wMGgmGviWegEtg9h8oXUYU4o1XC6LcSKUriUkhWDBoBAmGk82kfJ4tyqIECQ=="/>
+    </item>
+    <item>
       <title>Legroom 1.0.12</title>
       <pubDate>Thu, 10 Dec 2026 15:34:57 GMT</pubDate>
       <sparkle:version>23</sparkle:version>
