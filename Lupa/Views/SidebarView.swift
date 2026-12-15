@@ -3,6 +3,8 @@ import SwiftUI
 struct SidebarView: View {
     @Environment(AppState.self) private var state
     @Environment(\.colorScheme) private var scheme
+    /// Checked again whenever Legroom comes back to the front (e.g. from System Settings).
+    @State private var fullDiskAccess = FullDiskAccess.granted
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -34,15 +36,19 @@ struct SidebarView: View {
             }
             Spacer(minLength: 0)
             // system folders (SIP, other users) stay denied even with Full Disk
-            // Access; the hint only appears when access is actually missing
-            if (state.progress.deniedDirectories > 0 || hasDeniedAtRoot) && !FullDiskAccess.granted {
-                FullDiskAccessHint().padding(10)
+            // Access; the hint only appears when full access is missing (none, or
+            // only some folders allowed, which macOS 27.3 offers)
+            if (state.progress.deniedDirectories > 0 || hasDeniedAtRoot) && !fullDiskAccess {
+                FullDiskAccessHint(deniedFolders: state.progress.deniedDirectories).padding(10)
             }
             AppearanceFooter().padding(.horizontal, 12).padding(.bottom, 9)
             AuthorSignature().padding(.horizontal, 16).padding(.bottom, 12)
         }
         .frame(width: 232)
         .frame(maxHeight: .infinity)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            fullDiskAccess = FullDiskAccess.granted
+        }
         // the panel is always dark and tinted by the disk's health; everything inside it is light
         .environment(\.colorScheme, .dark)
         .background(sidebarBackground)
@@ -189,13 +195,20 @@ struct VolumeRowContent: View {
 
 struct FullDiskAccessHint: View {
     @Environment(AppState.self) private var state
+    var deniedFolders: Int = 0
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Some folders couldn't be read", systemImage: "lock")
                 .font(.system(size: 11, weight: .semibold))
-            Text("Give Legroom Full Disk Access and scan again to see everything.")
+            Group {
+                if deniedFolders > 1 {
+                    Text("macOS kept \(deniedFolders) folders closed to Legroom. Allow access and scan again to see everything.")
+                } else {
+                    Text("Give Legroom Full Disk Access and scan again to see everything.")
+                }
+            }
                 .font(.system(size: 10.5)).foregroundStyle(.secondary)
-            Button("Open Privacy Settings") { state.openFullDiskAccessSettings() }
+            Button("Allow Access…") { state.showFullDiskAccessGuide = true }
                 .controlSize(.small)
         }
         .padding(10)
