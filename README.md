@@ -76,7 +76,7 @@ If you use a disk visualizer like DaisyDisk together with an uninstaller like Ap
 
 ## Install
 
-1. Download `Legroom-<version>.dmg` from [Releases](../../releases/latest). It's signed with a Developer ID and notarized by Apple.
+1. Download `Legroom-<version>.dmg` from [Releases](../../releases/latest). It's signed with a Developer ID and notarized, so macOS opens it without a warning.
 2. Drag Legroom to Applications and open it.
 3. Optional but recommended: give Legroom **Full Disk Access** in System Settings › Privacy & Security › Full Disk Access. Without it, macOS hides some folders (Mail, Messages, some app containers) and the scan will be incomplete. Legroom tells you when that happens. On macOS 27.3 and later you can also allow only some folders; Legroom measures everything it can open and marks the rest as No Access.
 
