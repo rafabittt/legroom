@@ -30,6 +30,11 @@ import SwiftUI
 ///   --app-management       shows the "Allow Legroom to Remove Apps" alert with example items (moves nothing)
 ///   --fda-guide           shows the "Let Legroom Measure Every Folder" explanation (opens nothing)
 ///   --update-banner        shows the "update available" banner with a made-up next version (installs nothing)
+///   --demo-map             opens the Map on a made-up disk and folder tree (DemoData), for the site's
+///                          screenshots: no scan, no real volumes or saved scans, no Full Disk Access
+///                          check, nothing published to the widget, and Move to Trash does nothing.
+///                          Folder names follow the app language (-AppleLanguages "(pt-BR)").
+///                          E.g. Legroom -AppleLanguages "(pt-BR)" --snapshot /tmp/map.png --demo-map
 enum DebugLaunch {
     static let verbose = CommandLine.arguments.contains("--verbose")
     /// `--collapsed`: Cleanup opens with every group closed (for public screenshots).
@@ -38,6 +43,8 @@ enum DebugLaunch {
     static let agentReview = CommandLine.arguments.contains("--agent-review")
     /// `--update-banner`: shows the update banner with a made-up version, for screenshots.
     static let updateBanner = CommandLine.arguments.contains("--update-banner")
+    /// `--demo-map`: the Map shows made-up data and nothing reads the disk (public screenshots).
+    static let demoMap = CommandLine.arguments.contains("--demo-map")
     static func verboseLog(_ s: @autoclosure () -> String) { if verbose { log(s()) } }
 
     /// Called in the App's init, before any view: registers `--appearance`
@@ -65,6 +72,17 @@ enum DebugLaunch {
                                              otherFailures: [])
         }
         if args.contains("--fda-guide") { state.showFullDiskAccessGuide = true }
+        if demoMap {
+            // where a finished scan lands (AppState.startScan), with the made-up volume and tree
+            state.refreshVolumes()
+            state.selectedSource = state.volumes.first.map(ScanSource.volume)
+            let root = DemoData.tree(portuguese: SavedMapInfo.currentLanguage.hasPrefix("pt"))
+            state.rootNode = root
+            state.currentNode = root.node(atPath: DemoData.startPath) ?? root
+            state.scanDuration = DemoData.scanDuration
+            state.mapDate = Date()
+            state.selectGoal(.map)
+        }
         let goalFlag = value("--goal").flatMap { Goal(rawValue: $0) }
         state.debugOpenMetric = value("--popover")
         let snapshot = value("--snapshot")
