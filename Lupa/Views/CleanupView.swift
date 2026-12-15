@@ -107,7 +107,7 @@ struct CleanupView: View {
             }
         }
         .task(id: key) {
-            groups = roots.cleanupGroups()
+            groups = roots.currentCleanupGroups()
             if appliedIdentity != rootsIdentity {
                 // first scan (or rescan): apply the conservative suggestion
                 shownSince = Date()
@@ -119,7 +119,7 @@ struct CleanupView: View {
             } else {
                 checked = checked.intersection(Set(allItems.map(\.id)))
             }
-            SiriFacts.saveCleanup(suggested: suggestedBytes, reclaimable: reclaimable)   // v9: Siri's answer
+            if !DebugLaunch.demo { SiriFacts.saveCleanup(suggested: suggestedBytes, reclaimable: reclaimable) }   // v9: Siri's answer
             state.goalSummary[.cleanup] = suggestedBytes > 0 ? String(localized: "\(Format.bytes(suggestedBytes)) suggested") : (reclaimable > 0 ? Format.bytes(reclaimable) : String(localized: "nothing"))
         }
         .sheet(item: $review) { r in

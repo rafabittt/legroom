@@ -93,7 +93,7 @@ struct ItemRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Toggle("", isOn: $checked).toggleStyle(.checkbox).labelsHidden()
-            Image(nsImage: NSWorkspace.shared.icon(forFile: node.path)).resizable().frame(width: 18, height: 18)
+            Image(nsImage: DebugLaunch.demo ? DemoData.icon(for: node) : NSWorkspace.shared.icon(forFile: node.path)).resizable().frame(width: 18, height: 18)
             VStack(alignment: .leading, spacing: 1) {
                 Text(node.name).font(.system(size: 12.5)).lineLimit(1)
                 Text(subtitle ?? node.parent?.path ?? "").font(.system(size: 10.5)).foregroundStyle(.faint)

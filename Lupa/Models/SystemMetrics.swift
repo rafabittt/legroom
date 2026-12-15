@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import Darwin
+import UniformTypeIdentifiers
 import CoreWLAN
 import SystemConfiguration
 
@@ -76,15 +77,21 @@ struct ProcessInfoRow: Identifiable, Equatable {
     let cpu: Double        // %
     let memory: Int64      // bytes (RSS)
     let isApp: Bool
+    /// A made-up row (`--demo`): its pid is not a real process, so it is never looked up or quit.
+    var demo = false
     var id: Int32 { pid }
 
     var icon: NSImage? {
+        if demo { return isApp ? NSWorkspace.shared.icon(for: .applicationBundle) : nil }
         guard let app = NSRunningApplication(processIdentifier: pid), let url = app.bundleURL else { return nil }
         return NSWorkspace.shared.icon(forFile: url.path)
     }
 
     /// Quits with a normal quit request (the app may still ask whether to save).
-    func quit() { NSRunningApplication(processIdentifier: pid)?.terminate() }
+    func quit() {
+        guard !demo else { return }
+        NSRunningApplication(processIdentifier: pid)?.terminate()
+    }
 
     /// Processes grouped by app: helpers ("Google Chrome Helper (Renderer)",
     /// "Claude Helper") add up into the owning app, as Activity Monitor does in its

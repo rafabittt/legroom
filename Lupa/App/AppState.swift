@@ -1,39 +1,6 @@
 import SwiftUI
 import Observation
 
-enum ScanSource: Hashable, Identifiable {
-    case volume(Volume)
-    case folder(URL, label: String)
-
-    var id: String {
-        switch self {
-        case .volume(let v): return "volume:\(v.url.path)"
-        case .folder(let u, _): return "folder:\(u.path)"
-        }
-    }
-    var url: URL {
-        switch self {
-        case .volume(let v): return v.url
-        case .folder(let u, _): return u
-        }
-    }
-    var label: String {
-        switch self {
-        case .volume(let v): return v.name
-        case .folder(_, let l): return l
-        }
-    }
-    var systemImage: String {
-        switch self {
-        case .volume(let v): return v.isRootVolume ? "internaldrive" : (v.isRemovable || v.isEjectable ? "externaldrive" : "externaldrive.fill")
-        case .folder(let u, _):
-            if u.path == NSHomeDirectory() { return "house" }
-            if u.path == "/Applications" { return "square.grid.2x2" }
-            return "folder"
-        }
-    }
-}
-
 @MainActor
 @Observable
 final class AppState {
@@ -55,10 +22,10 @@ final class AppState {
     var viewMode: ViewMode = .split
     var goal: Goal = .home
     /// Memory: latest reading and result of the last cleanup (Overview only).
-    var memory: MemorySnapshot? = MemorySnapshot.take()
+    var memory: MemorySnapshot? = DebugLaunch.demo ? DemoData.memory : MemorySnapshot.take()
     var memoryCleaning = false
     var memoryOutcome: MemoryCleaner.Outcome?
-    var swap: SwapUsage? = SwapUsage.read()
+    var swap: SwapUsage? = DebugLaunch.demo ? DemoData.swap : SwapUsage.read()
 
     /// CPU and network: sampled only while the Overview is on screen.
     let cpuMonitor = CPUMonitor()
@@ -104,7 +71,7 @@ final class AppState {
     /// True when the in-memory tree came from a saved scan.
     var mapRestored = false
     /// Saved scans, per volume (summaries only; the tree stays on disk).
-    var savedMaps: [String: SavedMapInfo] = DebugLaunch.demoMap ? [:] : MapStore.loadIndex()
+    var savedMaps: [String: SavedMapInfo] = DebugLaunch.demo ? [:] : MapStore.loadIndex()
     /// Opening the saved tree of the current volume.
     var restoringMap = false
     private var restoreToken: CancelToken?
@@ -149,8 +116,8 @@ final class AppState {
     }
 
     func refreshVolumes() {
-        // --demo-map: only the made-up disk, never the real ones
-        volumes = DebugLaunch.demoMap ? [DemoData.volume] : Volume.mounted()
+        // --demo: only the made-up disk, never the real ones
+        volumes = DebugLaunch.demo ? [DemoData.volume] : Volume.mounted()
         if selectedSource == nil, let first = volumes.first {
             selectedSource = .volume(first)
         }
@@ -168,7 +135,7 @@ final class AppState {
     /// Scans only the goal's scopes, in parallel (up to 4 folders at a time),
     /// reusing Map subtrees when the Map already covers the scope.
     func runGoal(_ g: Goal) {
-        guard !DebugLaunch.demoMap else { return }   // the demo reads nothing from the disk
+        guard !DebugLaunch.demo else { return }   // the demo reads nothing from the disk
         Trail.note("goal scan: \(g.rawValue)")
         guard g != .map else { startScan(); return }
         guard g != .security else { runSecurityCheck(); return }
@@ -220,19 +187,22 @@ final class AppState {
     }
 
     // MARK: History of what Legroom freed (UserDefaults, numbers only)
+    // --demo shows made-up totals and never writes the real ones.
 
     var trashedBytesTotal: Int64 {
-        get { Int64(UserDefaults.standard.integer(forKey: "trashedBytesTotal")) }
-        set { UserDefaults.standard.set(Int(newValue), forKey: "trashedBytesTotal") }
+        get { DebugLaunch.demo ? DemoData.freedBytes : Int64(UserDefaults.standard.integer(forKey: "trashedBytesTotal")) }
+        set { if !DebugLaunch.demo { UserDefaults.standard.set(Int(newValue), forKey: "trashedBytesTotal") } }
     }
     var trashedItemsTotal: Int {
-        get { UserDefaults.standard.integer(forKey: "trashedItemsTotal") }
-        set { UserDefaults.standard.set(newValue, forKey: "trashedItemsTotal") }
+        get { DebugLaunch.demo ? DemoData.freedItems : UserDefaults.standard.integer(forKey: "trashedItemsTotal") }
+        set { if !DebugLaunch.demo { UserDefaults.standard.set(newValue, forKey: "trashedItemsTotal") } }
     }
     var lastTrashDate: Date? {
-        get { UserDefaults.standard.object(forKey: "lastTrashDate") as? Date }
-        set { UserDefaults.standard.set(newValue, forKey: "lastTrashDate") }
+        get { DebugLaunch.demo ? demoStarted.map { DemoData.lastFreed(now: $0) } : UserDefaults.standard.object(forKey: "lastTrashDate") as? Date }
+        set { if !DebugLaunch.demo { UserDefaults.standard.set(newValue, forKey: "lastTrashDate") } }
     }
+    /// When `loadDemo` ran (--demo only), so made-up dates stay fixed while the app is open.
+    private(set) var demoStarted: Date?
     /// Only so the UI reacts (the properties above aren't observed).
     var trashHistoryVersion = 0
     /// Last removal made in this session, so the screen can show "done, X went to the Trash".
@@ -244,11 +214,15 @@ final class AppState {
 
     // MARK: Memory
 
-    func refreshMemory() { memory = MemorySnapshot.take() }
+    func refreshMemory() {
+        guard !DebugLaunch.demo else { return }   // the demo keeps its made-up readings
+        memory = MemorySnapshot.take()
+    }
 
     /// One round of readings (every 1.5 s on the Overview). Processes every 2 rounds,
     /// Wi‑Fi every 4, because they cost more.
     func tickMetrics() {
+        guard !DebugLaunch.demo else { return }   // made-up readings (loadDemo), nothing is measured
         refreshMemory()
         swap = SwapUsage.read()
         if let c = cpuMonitor.tick() { cpu = c; cpuHistory = cpuMonitor.history }
@@ -315,7 +289,7 @@ final class AppState {
 
     func runSpeedTest() {
         Trail.note("speed test")
-        guard !speedTesting else { return }
+        guard !DebugLaunch.demo, !speedTesting else { return }
         speedTesting = true
         speedError = nil
         Task { @MainActor in
@@ -327,7 +301,7 @@ final class AppState {
 
     func cleanMemory() {
         Trail.note("clean memory")
-        guard !memoryCleaning else { return }
+        guard !DebugLaunch.demo, !memoryCleaning else { return }
         memoryCleaning = true
         Task { @MainActor in
             let outcome = await MemoryCleaner.run()
@@ -345,7 +319,7 @@ final class AppState {
     var securityTurnedOff: Set<String> = []
 
     func runSecurityCheck() {
-        guard !goalScanning.contains(.security) else { return }
+        guard !DebugLaunch.demo, !goalScanning.contains(.security) else { return }
         Trail.note("check-up: start")
         goalScanning.insert(.security)
         let started = Date()
@@ -378,6 +352,7 @@ final class AppState {
 
     /// Turns off a startup item (its plist goes to the Trash; reversible).
     func turnOff(_ item: StartupItem) {
+        guard !DebugLaunch.demo else { return }
         Trail.note("check-up: turn off \(item.label)")
         Task { @MainActor in
             if await SecurityCheck.turnOff(item) {
@@ -410,7 +385,7 @@ final class AppState {
     var isScanningCurrentGoal: Bool { goal == .map ? isScanning : goalScanning.contains(goal) }
 
     func select(_ source: ScanSource) {
-        guard !DebugLaunch.demoMap else { return }   // the demo keeps its made-up tree
+        guard !DebugLaunch.demo else { return }   // the demo keeps its made-up tree
         guard source != selectedSource || rootNode == nil else { return }
         cancelScan()
         selectedSource = source
@@ -427,7 +402,7 @@ final class AppState {
 
     func startScan() {
         Trail.note("map scan")
-        guard !DebugLaunch.demoMap, let source = selectedSource, !isScanning else { return }
+        guard !DebugLaunch.demo, let source = selectedSource, !isScanning else { return }
         let url = source.url
         let token = CancelToken()
         cancelToken = token
@@ -495,7 +470,7 @@ final class AppState {
         let s = Self.summaries(of: goalResults)
         for (g, text) in s { goalSummary[g] = text }
         if let c = goalResults[.cleanup] {
-            let groups = c.roots.cleanupGroups()
+            let groups = c.roots.currentCleanupGroups()
             SiriFacts.saveCleanup(suggested: groups.reduce(0) { $0 + $1.suggestedBytes },
                                   reclaimable: groups.filter { $0.rule.mode != .info }.reduce(0) { $0 + $1.total })
         }
@@ -506,7 +481,7 @@ final class AppState {
     static func summaries(of results: [Goal: GoalResult]) -> [Goal: String] {
         var out: [Goal: String] = [:]
         if let r = results[.cleanup] {
-            let groups = r.roots.cleanupGroups()
+            let groups = r.roots.currentCleanupGroups()
             let suggested = groups.reduce(Int64(0)) { $0 + $1.suggestedBytes }
             let reclaimable = groups.filter { $0.rule.mode != .info }.reduce(Int64(0)) { $0 + $1.total }
             out[.cleanup] = suggested > 0 ? String(localized: "\(Format.bytes(suggested)) suggested") : (reclaimable > 0 ? Format.bytes(reclaimable) : String(localized: "nothing"))
@@ -633,16 +608,18 @@ final class AppState {
     // MARK: Actions
 
     func revealInFinder(_ node: FileNode) {
+        guard !DebugLaunch.demo else { return }   // demo items aren't real files
         NSWorkspace.shared.activateFileViewerSelecting([node.url])
     }
 
     func previewWithQuickLook(_ node: FileNode) {
+        guard !DebugLaunch.demo else { return }
         quickLook.preview(node.url)
     }
 
     func requestTrash(_ node: FileNode) { requestTrash([node]) }
     func requestTrash(_ nodes: [FileNode]) {
-        guard !DebugLaunch.demoMap else { return }   // demo items aren't real files
+        guard !DebugLaunch.demo else { return }   // demo items aren't real files
         // apps only: opens the uninstall review, with the app's leftovers
         if !nodes.isEmpty, nodes.allSatisfy({ $0.category == .application }) {
             startUninstall(nodes)
@@ -667,6 +644,7 @@ final class AppState {
     }
 
     func startUninstall(_ apps: [FileNode]) {
+        guard !DebugLaunch.demo else { return }   // demo apps aren't real; nothing is looked up or quit
         let urls = apps.map(\.url)
         let ids = Set(urls.compactMap { Bundle(url: $0)?.bundleIdentifier })
         var plan = UninstallPlan(apps: apps)
@@ -683,7 +661,7 @@ final class AppState {
 
     /// Quits the app (if open), sends the app and the selected leftovers to the Trash.
     func confirmUninstall() {
-        guard let plan = pendingUninstall else { return }
+        guard !DebugLaunch.demo, let plan = pendingUninstall else { return }
         pendingUninstall = nil
         Trail.note("uninstall: \(plan.apps.count) apps, \(plan.selected.count) leftovers")
         Task { @MainActor in
@@ -704,6 +682,7 @@ final class AppState {
 
     /// Moves to the Trash. Never deletes permanently.
     func confirmTrash() {
+        guard !DebugLaunch.demo else { pendingTrash = []; return }
         let nodes = pendingTrash
         pendingTrash = []
         guard !nodes.isEmpty else { return }
@@ -735,6 +714,7 @@ final class AppState {
     /// root-owned folders) go through the Finder, which asks for the administrator
     /// password in a macOS window and allows "Put Back" later, as if done in the Finder.
     private func trash(_ items: [TrashItem]) async {
+        guard !DebugLaunch.demo else { return }   // the demo never moves a real file
         Trail.note("move to Trash: \(items.count) items")
         var moved = 0, bytes: Int64 = 0, failures: [String] = [], removedPaths: [String] = []
         var needsAdmin: [TrashItem] = []
@@ -836,6 +816,7 @@ final class AppState {
 
     /// Opens the Trash in the Finder (Legroom doesn't empty the Trash for you).
     func revealTrash() {
+        guard !DebugLaunch.demo else { return }
         NSWorkspace.shared.open(URL(fileURLWithPath: NSHomeDirectory() + "/.Trash", isDirectory: true))
     }
 
@@ -844,6 +825,50 @@ final class AppState {
         if !NSWorkspace.shared.open(url), let pane = URL(string: "x-apple.systempreferences:com.apple.preference.security") {
             NSWorkspace.shared.open(pane)
         }
+    }
+
+    // MARK: Demo (--demo, --demo-map)
+
+    /// Fills every screen with made-up data (DemoData) for the site's screenshots.
+    /// Reads nothing from the disk and starts no scan or reading; only `DebugLaunch.handle` calls it.
+    func loadDemo(portuguese: Bool) {
+        guard DebugLaunch.demo else { return }
+        let now = Date()
+        demoStarted = now
+        // where a finished scan lands (startScan), with the made-up volume and tree
+        refreshVolumes()
+        selectedSource = volumes.first.map(ScanSource.volume)
+        let root = DemoData.tree(portuguese: portuguese, now: now)
+        rootNode = root
+        currentNode = root.node(atPath: DemoData.startPath) ?? root
+        scanDuration = DemoData.scanDuration
+        mapDate = now
+        // Overview readings (tickMetrics does nothing in the demo, so they stay put)
+        memory = DemoData.memory
+        swap = DemoData.swap
+        cpu = DemoData.cpu
+        cpuHistory = DemoData.cpuHistory
+        net = DemoData.net
+        netHistory = DemoData.netHistory
+        netTotals = DemoData.netTotals
+        wifi = DemoData.wifi
+        thermal = DemoData.thermal
+        topByCPU = DemoData.topProcesses(byCPU: true)
+        topByMemory = DemoData.topProcesses(byCPU: false)
+        // Cleanup: a finished scan of the made-up home folder
+        goalResults[.cleanup] = GoalResult(roots: DemoData.cleanupRoots(portuguese: portuguese, now: now),
+                                           duration: DemoData.cleanupDuration, finished: now)
+        // the Goals card: what each screen would say after its scan
+        var preview = goalResults
+        if let home = root.node(atPath: DemoData.startPath) {
+            preview[.large] = GoalResult(roots: [home], duration: 0, finished: now)
+        }
+        if let apps = root.node(atPath: "/Applications") {
+            preview[.apps] = GoalResult(roots: [apps], duration: 0, finished: now)
+        }
+        preview[.clutter] = GoalResult(roots: [], duration: 0, finished: now)
+        for (g, text) in Self.summaries(of: preview) { goalSummary[g] = text }
+        goalSummary[.security] = String(localized: "nothing unusual")
     }
 
     func chooseFolder() {
@@ -857,6 +882,14 @@ final class AppState {
             select(.folder(url, label: url.lastPathComponent))
             startScan()
         }
+    }
+}
+
+extension Array where Element == FileNode {
+    /// The Cleanup groups of these roots: in the demo, matched against the made-up
+    /// home folder with no running apps, so nothing about this Mac is read.
+    func currentCleanupGroups() -> [CleanupGroup] {
+        DebugLaunch.demo ? DemoData.cleanupGroups(self) : cleanupGroups()
     }
 }
 

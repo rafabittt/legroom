@@ -5,7 +5,7 @@ struct SidebarView: View {
     @Environment(\.colorScheme) private var scheme
     /// Checked again whenever Legroom comes back to the front (e.g. from System Settings).
     /// --demo-map doesn't probe it (and its made-up tree has no denied folders).
-    @State private var fullDiskAccess = DebugLaunch.demoMap || FullDiskAccess.granted
+    @State private var fullDiskAccess = DebugLaunch.demo || FullDiskAccess.granted
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -48,7 +48,7 @@ struct SidebarView: View {
         .frame(width: 232)
         .frame(maxHeight: .infinity)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            fullDiskAccess = DebugLaunch.demoMap || FullDiskAccess.granted
+            fullDiskAccess = DebugLaunch.demo || FullDiskAccess.granted
         }
         // the panel is always dark and tinted by the disk's health; everything inside it is light
         .environment(\.colorScheme, .dark)

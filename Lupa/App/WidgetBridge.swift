@@ -20,7 +20,7 @@ enum WidgetBridge {
     private static var pending: Task<Void, Never>?
 
     static func publish(_ state: AppState, _ reason: Reason) {
-        guard !DebugLaunch.demoMap else { return }   // the made-up disk must not reach the real widget
+        guard !DebugLaunch.demo else { return }   // the made-up disk must not reach the real widget
         switch reason {
         case .metrics:
             guard Date().timeIntervalSince(lastMetricsWrite) >= 60 else { return }
