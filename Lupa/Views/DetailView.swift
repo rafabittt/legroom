@@ -8,7 +8,7 @@ struct DetailView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
-            Image(nsImage: DebugLaunch.demoMap ? DemoData.icon(for: node) : NSWorkspace.shared.icon(forFile: node.path))
+            Image(nsImage: DebugLaunch.demo ? DemoData.icon(for: node) : NSWorkspace.shared.icon(forFile: node.path))
                 .resizable()
                 .frame(width: 44, height: 44)
                 .padding(6)

@@ -8,7 +8,7 @@ import SwiftUI
 ///   --delay <seconds>      waits before capturing (default 2 s after the scan ends)
 ///   --appearance light|dark|system forces the appearance (without saving the preference)
 ///   --health <0…1>         forces the disk usage fraction (to see the palette)
-///   --goal <id>            opens on that tab (map, cleanup, large, apps, clutter)
+///   --goal <id>            opens on that tab (home, map, cleanup, large, apps, clutter, security)
 ///   --run                  starts the --goal scan (in the UI nothing runs without the user)
 ///   --popover memory|cpu|network  opens that Overview card's popover (the capture includes all app windows)
 ///   --menubar render      with --snapshot, draws the menu bar panel off-screen (no click needed; it is
@@ -30,10 +30,16 @@ import SwiftUI
 ///   --app-management       shows the "Allow Legroom to Remove Apps" alert with example items (moves nothing)
 ///   --fda-guide           shows the "Let Legroom Measure Every Folder" explanation (opens nothing)
 ///   --update-banner        shows the "update available" banner with a made-up next version (installs nothing)
-///   --demo-map             opens the Map on a made-up disk and folder tree (DemoData), for the site's
-///                          screenshots: no scan, no real volumes or saved scans, no Full Disk Access
-///                          check, nothing published to the widget, and Move to Trash does nothing.
-///                          Folder names follow the app language (-AppleLanguages "(pt-BR)").
+///   --demo                 the whole app shows made-up data (DemoData), for the site's screenshots:
+///                          the Overview (disk, memory, CPU, Wi-Fi, "Freed by Legroom", goals), the Map
+///                          and Cleanup. No scan, no live readings, no real volumes, saved scans or
+///                          totals, no Full Disk Access check, nothing published to the widget or Siri,
+///                          and Move to Trash, Quit, Clean Memory and the speed test do nothing.
+///                          Opens on the Overview; pick another screen with --goal (e.g. cleanup).
+///                          Names follow the app language (-AppleLanguages "(pt-BR)").
+///                          E.g. Legroom -AppleLanguages "(en)" -AppleLocale en_US --appearance dark
+///                               --goal cleanup --snapshot /tmp/cleanup.png --demo
+///   --demo-map             the same as --demo, opening on the Map
 ///                          E.g. Legroom -AppleLanguages "(pt-BR)" --snapshot /tmp/map.png --demo-map
 enum DebugLaunch {
     static let verbose = CommandLine.arguments.contains("--verbose")
@@ -43,8 +49,11 @@ enum DebugLaunch {
     static let agentReview = CommandLine.arguments.contains("--agent-review")
     /// `--update-banner`: shows the update banner with a made-up version, for screenshots.
     static let updateBanner = CommandLine.arguments.contains("--update-banner")
-    /// `--demo-map`: the Map shows made-up data and nothing reads the disk (public screenshots).
+    /// `--demo-map`: demo mode, opening on the Map.
     static let demoMap = CommandLine.arguments.contains("--demo-map")
+    /// `--demo` (or `--demo-map`): every screen shows made-up data and nothing reads,
+    /// scans or moves real files (public screenshots). Never set in normal use.
+    static let demo = demoMap || CommandLine.arguments.contains("--demo")
     static func verboseLog(_ s: @autoclosure () -> String) { if verbose { log(s()) } }
 
     /// Called in the App's init, before any view: registers `--appearance`
@@ -72,16 +81,9 @@ enum DebugLaunch {
                                              otherFailures: [])
         }
         if args.contains("--fda-guide") { state.showFullDiskAccessGuide = true }
-        if demoMap {
-            // where a finished scan lands (AppState.startScan), with the made-up volume and tree
-            state.refreshVolumes()
-            state.selectedSource = state.volumes.first.map(ScanSource.volume)
-            let root = DemoData.tree(portuguese: SavedMapInfo.currentLanguage.hasPrefix("pt"))
-            state.rootNode = root
-            state.currentNode = root.node(atPath: DemoData.startPath) ?? root
-            state.scanDuration = DemoData.scanDuration
-            state.mapDate = Date()
-            state.selectGoal(.map)
+        if demo {
+            state.loadDemo(portuguese: SavedMapInfo.currentLanguage.hasPrefix("pt"))
+            state.selectGoal(demoMap ? .map : .home)
         }
         let goalFlag = value("--goal").flatMap { Goal(rawValue: $0) }
         state.debugOpenMetric = value("--popover")

@@ -1,7 +1,8 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// Made-up disk and folder tree for `--demo-map` (the website's Map screenshots).
+/// Made-up data for `--demo` / `--demo-map` (the website's screenshots): a disk and
+/// folder tree for the Map, Cleanup findings, and the Overview's readings.
 /// Every name, size and date is invented; building it never touches the file
 /// system, and the paths it forms don't exist on a real Mac.
 enum DemoData {
@@ -21,7 +22,7 @@ enum DemoData {
     /// File type icons only (never the real file's icon), so nothing is looked up on disk.
     static func icon(for node: FileNode) -> NSImage {
         let type: UTType
-        if node.parent == nil { type = .volume }
+        if node.path == "/" { type = .volume }
         else if node.category == .application { type = .applicationBundle }
         else if node.category == .bundle { type = .bundle }
         else if node.isDirectory { type = .folder }
@@ -225,4 +226,141 @@ enum DemoData {
             return node
         }
     }
+}
+
+// MARK: - Cleanup
+
+extension DemoData {
+    /// Shown as the Cleanup scan time ("scanned in 3.4 s").
+    static let cleanupDuration: TimeInterval = 3.4
+
+    /// What a Cleanup scan of the made-up home folder finds: one parentless root per
+    /// scanned folder, named by its full path (like `GoalResult.roots`), all under
+    /// /Users/alex. Sizes and ages are chosen so the conservative suggestion picks
+    /// some items in each safe group and leaves the recent and review ones alone.
+    static func cleanupRoots(portuguese: Bool = false, now: Date = Date()) -> [FileNode] {
+        func t(_ en: String, _ pt: String) -> String { portuguese ? pt : en }
+        func f(_ name: String, _ gb: Double, _ days: Int) -> Item { .file(name, gb, days) }
+        func d(_ name: String, _ items: [Item], extra: Int = 0) -> Item { .folder(name, items, extra) }
+        /// An app's cache folder: a database and loose files, all last changed `days` ago.
+        func cache(_ name: String, _ gb: Double, _ days: Int, extra: Int = 400) -> Item {
+            d(name, [f("Cache.db", gb * 0.62, days), f("fsCachedData", gb * 0.38, days)], extra: extra)
+        }
+        let h = startPath
+        let roots: [Item] = [
+            d("\(h)/.Trash", [
+                f(t("Old Project.zip", "Projeto Antigo.zip"), 1.6, 5),
+                f(t("Screen Recording 2.mov", "Gravação de Tela 2.mov"), 0.7, 3),
+                f(t("Untitled Poster.psd", "Cartaz sem Título.psd"), 0.18, 4),
+            ]),
+            d("\(h)/Library/Caches", [
+                cache("Dev Studio", 3.3, 1, extra: 31_000), cache("Photo Studio", 2.6, 21, extra: 12_000),
+                cache("Web Browser", 1.9, 0, extra: 22_000), cache("Video Cutter Pro", 1.4, 48),
+                cache("Music Maker", 0.86, 33), cache("Team Chat", 0.54, 12), cache("Game Launcher", 0.41, 9),
+                cache("Mail Client", 0.22, 3), cache("Design Board", 0.12, 64), cache("Weather Pro", 0.0004, 90, extra: 3),
+            ]),
+            d("\(h)/Library/Logs", [
+                d("Photo Studio", [f("render.log", 0.34, 30)], extra: 40), d("Dev Studio", [f("build.log", 0.21, 15)], extra: 22),
+                d("DiagnosticReports", [f("Photo Studio-2026-12.ips", 0.12, 2)], extra: 18), d("Web Browser", [f("net.log", 0.045, 9)]),
+            ]),
+            d("\(h)/Library/Developer/Xcode/DerivedData", [
+                d("MobileApp-bxqhzlcdekfgra", [f("Build.zip", 6.8, 3)], extra: 48_000),
+                d("WeatherWidget-aofkdjeuqpwnzr", [f("Build.zip", 3.1, 45)], extra: 21_000),
+                d("Recipes-cwmrtfhkzuyjvb", [f("Build.zip", 2.4, 90)], extra: 17_000),
+                d("ModuleCache.noindex", [f("Modules.zip", 1.7, 1)], extra: 9_000),
+                d("PhotoFilters-dgyhqjxrkmtnwe", [f("Build.zip", 1.2, 20)], extra: 8_000),
+            ]),
+            d("\(h)/Library/Developer/Xcode/Archives", [
+                d("2026-11-20", [f("Mobile App 2.4.xcarchive.zip", 1.4, 25)], extra: 900),
+                d("2026-09-02", [f("Mobile App 2.3.xcarchive.zip", 1.1, 104)], extra: 850),
+                d("2026-05-14", [f("Weather Widget 1.0.xcarchive.zip", 0.9, 215)], extra: 600),
+            ]),
+            d("\(h)/Library/Developer/Xcode/iOS DeviceSupport", [
+                d("iPhone17,3 26.1 (23B5073a)", [f("Symbols.zip", 5.2, 30)], extra: 3_000),
+                d("iPhone16,2 18.6 (22G5054d)", [f("Symbols.zip", 4.8, 140)], extra: 2_900),
+                d("iPhone15,4 17.5 (21F5048f)", [f("Symbols.zip", 4.3, 400)], extra: 2_700),
+            ]),
+            d("\(h)/Library/Developer/CoreSimulator/Devices", [
+                d("1F6C2A8E-5B3D-4E7A-9C21-7D8E0A4B6F13", [f("data.img", 6.1, 6)], extra: 14_000),
+                d("8A2E4C6B-1D3F-4A5B-8E7C-2F9D0B1A3C57", [f("data.img", 4.2, 38)], extra: 9_000),
+                d("C3B5D7E9-2A4C-4F6E-B8D1-5E7A9C1B3D24", [f("data.img", 2.1, 120)], extra: 5_000),
+            ]),
+            d("\(h)/Library/Application Support/MobileSync/Backup", [
+                d("00008110-001A2B3C4D5E801E", [f("Manifest.db", 0.2, 200), f("Data.zip", 18.4, 200)], extra: 160_000),
+                d("00008030-000F1E2D3C4B5A69", [f("Manifest.db", 0.1, 420), f("Data.zip", 9.1, 420)], extra: 90_000),
+            ]),
+            d("\(h)/.npm/_cacache", [f("index-v5.db", 0.3, 45), f("content-v2.db", 1.8, 46)], extra: 38_000),
+            d("\(h)/.gradle/caches", [f("modules-2.db", 2.6, 60), f("transforms-4.db", 0.8, 61)], extra: 52_000),
+            // the same folder the Map shows in the home folder
+            d("\(h)/.cache", [f("pip.db", 0.7, 10), f("models.db", 0.4, 15)], extra: 12_000),
+        ]
+        return roots.map { r in
+            let node = build(r, parent: nil, now: now)
+            node.sortChildrenRecursively()
+            return node
+        }
+    }
+
+    /// The Cleanup groups for these roots: the rules' "~" is the made-up home folder,
+    /// and no app counts as open (so the suggestion never depends on this Mac).
+    static func cleanupGroups(_ roots: [FileNode], rules: [CleanupRule] = CleanupRule.all, now: Date = Date()) -> [CleanupGroup] {
+        roots.cleanupGroups(rules: rules, home: startPath, running: [], now: now)
+    }
+}
+
+// MARK: - Overview
+
+extension DemoData {
+    /// 16 GB of memory, about two thirds in use ("Normal memory use").
+    static let memory = MemorySnapshot(total: 17_179_869_184, used: 11_274_289_152, wired: 2_684_354_560,
+                                       compressed: 1_395_864_371, inactive: 3_328_599_654, free: 2_576_980_378)
+    static let swap = SwapUsage(used: 268_435_456, total: 1_073_741_824)
+
+    /// What the processor card and its details say about the chip.
+    static let chipName = "Apple M3 Pro"
+    static let coreCount = 12
+    static let uptime: TimeInterval = 3 * 86_400 + 7 * 3_600 + 12 * 60
+
+    /// The latest CPU reading ("CPU busy"), at the end of a minute and a half of history.
+    static let cpu = CPUSample(user: 0.29, system: 0.12)
+    static let cpuHistory: [CPUSample] = (0..<(CPUMonitor.historyLength - 1)).map { i in
+        let x = Double(i)
+        let burst = (34...41).contains(i) ? 0.2 : 0
+        return CPUSample(user: 0.2 + 0.06 * sin(x / 4) + 0.03 * sin(x / 1.6) + burst, system: 0.08 + 0.02 * cos(x / 3))
+    } + [cpu]
+
+    static let thermal = ThermalReading(chip: 51.6, chipMax: 63.2, battery: 31.4, ssd: 37.8, state: .nominal)
+
+    /// Open apps and system processes, made up. `demo` rows show a generic icon and their
+    /// Quit button does nothing, so they can never touch a real process.
+    private static let processes: [(name: String, cpu: Double, gb: Double, isApp: Bool)] = [
+        ("Photo Studio", 38.4, 3.4, true), ("Web Browser", 12.6, 2.2, true), ("WindowServer", 7.9, 0.48, false),
+        ("Dev Studio", 5.1, 1.7, true), ("Music Maker", 3.2, 0.9, true), ("Team Chat", 2.4, 0.62, true),
+        ("kernel_task", 2.1, 0.03, false), ("Mail Client", 0.8, 0.41, true),
+    ]
+    static func topProcesses(byCPU: Bool, limit: Int = 6) -> [ProcessInfoRow] {
+        let rows = processes.enumerated().map { i, p in
+            ProcessInfoRow(pid: Int32(90_001 + i), name: p.name, cpu: p.cpu, memory: Int64(p.gb * 1_073_741_824), isApp: p.isApp, demo: true)
+        }
+        return Array(rows.sorted { byCPU ? $0.cpu > $1.cpu : $0.memory > $1.memory }.prefix(limit))
+    }
+
+    /// A made-up Wi‑Fi network with a fast link.
+    static var wifi: WiFiInfo {
+        WiFiInfo(interface: "en0", ssid: "Studio 5G", rssi: -54, transmitRateMbps: 1_201,
+                 security: String(localized: "WPA3 Personal"), channel: 149)
+    }
+    static let net = NetworkSample(downBytesPerSec: 3_400_000, upBytesPerSec: 420_000)
+    static let netHistory: [NetworkSample] = (0..<(NetworkMonitor.historyLength - 1)).map { i in
+        let x = Double(i)
+        let download = (18...26).contains(i) ? 9_800_000.0 : 0
+        return NetworkSample(downBytesPerSec: 1_200_000 + 900_000 * (1 + sin(x / 2.5)) + download,
+                             upBytesPerSec: 180_000 + 120_000 * (1 + cos(x / 3.2)))
+    } + [net]
+    static let netTotals = NetTotals(received: 18_700_000_000, sent: 2_350_000_000)
+
+    /// "Freed by Legroom": a few months of use.
+    static let freedBytes: Int64 = 38_420_000_000
+    static let freedItems = 1_276
+    static func lastFreed(now: Date = Date()) -> Date { now.addingTimeInterval(-2 * 86_400 - 3 * 3_600) }
 }

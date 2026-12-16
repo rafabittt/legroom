@@ -258,7 +258,8 @@ struct GoalScreen: View {
                             }
                             PillButton(title: String(localized: "Scan Now"), systemImage: "arrow.right") { state.runGoal(goal) }
                                 .keyboardShortcut(.defaultAction)
-                            ScopesNote(scopes: goal.scopes(source: state.selectedSource))
+                            // the demo doesn't list (or look at) this Mac's folders
+                            if !DebugLaunch.demo { ScopesNote(scopes: goal.scopes(source: state.selectedSource)) }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }

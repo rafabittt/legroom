@@ -129,8 +129,9 @@ private struct MetricCard<Content: View>: View {
             .onEnded { _ in withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { pressed = false } })
         .cursorReactive(corner: Theme.cornerXL, spotlight: dark ? .white : .black, intensity: dark ? 0.05 : 0.03, lift: 1.0, borderGlow: 0.1)
         .help("Click for details")
-        // keyboard: Tab reaches the card, Return or Space opens it
-        .focusable()
+        // keyboard: Tab reaches the card, Return or Space opens it (not in --demo, where the
+        // first card would open with a focus ring in the screenshots)
+        .focusable(!DebugLaunch.demo)
         .onKeyPress(.return) { expand.run(key); return .handled }
         .onKeyPress(.space) { expand.run(key); return .handled }
     }
@@ -540,8 +541,8 @@ private struct CPUDetail: View {
         let c = state.cpu ?? CPUSample(user: 0, system: 0)
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(CPUMonitor.chipName).font(.system(size: 17, weight: .semibold)).tracking(-0.3)
-                Text("\(CPUMonitor.coreCount) cores · last \(state.cpuHistory.count * 3 / 2) s").font(.system(size: 11)).foregroundStyle(.faint)
+                Text(DebugLaunch.demo ? DemoData.chipName : CPUMonitor.chipName).font(.system(size: 17, weight: .semibold)).tracking(-0.3)
+                Text("\(DebugLaunch.demo ? DemoData.coreCount : CPUMonitor.coreCount) cores · last \(state.cpuHistory.count * 3 / 2) s").font(.system(size: 11)).foregroundStyle(.faint)
             }
             HStack(alignment: .top, spacing: 18) {
                 ZStack {
@@ -558,8 +559,9 @@ private struct CPUDetail: View {
                 .frame(width: 130, alignment: .leading)
             }
             HStack(spacing: 10) {
-                InfoTile(title: String(localized: "Uptime"), value: Format.uptime(CPUMonitor.uptime),
-                         text: CPUMonitor.uptime > 7 * 86_400 ? String(localized: "On for more than a week. Restarting now and then frees memory and caches.") : String(localized: "Restarted recently."))
+                let uptime = DebugLaunch.demo ? DemoData.uptime : CPUMonitor.uptime
+                InfoTile(title: String(localized: "Uptime"), value: Format.uptime(uptime),
+                         text: uptime > 7 * 86_400 ? String(localized: "On for more than a week. Restarting now and then frees memory and caches.") : String(localized: "Restarted recently."))
                 InfoTile(title: String(localized: "Average Load"), value: state.cpuHistory.isEmpty ? "—" : Format.percent(state.cpuHistory.map(\.busy).reduce(0, +) / Double(state.cpuHistory.count)),
                          text: String(localized: "Average over the charted period. Short spikes are normal when opening apps and compiling."))
             }

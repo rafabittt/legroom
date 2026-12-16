@@ -34,14 +34,21 @@ struct CleanupRule: Decodable, Identifiable, Hashable {
     let why: String
     let preselect: Preselect?
 
-    var expandedPaths: [String] {
-        let home = NSHomeDirectory()
-        return paths.map { $0.hasPrefix("~") ? home + $0.dropFirst() : $0 }
+    var expandedPaths: [String] { expandedPaths(home: NSHomeDirectory()) }
+
+    /// The paths with "~" as `home` (`--demo` uses a made-up home folder).
+    func expandedPaths(home: String) -> [String] {
+        paths.map { $0.hasPrefix("~") ? home + $0.dropFirst() : $0 }
     }
 
     static let all: [CleanupRule] = {
         guard let url = Bundle.main.url(forResource: "cleanup-rules", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return [] }
+        return decode(data)
+    }()
+
+    /// The rules in cleanup-rules.json, with title and why from the string catalog.
+    static func decode(_ data: Data) -> [CleanupRule] {
         do {
             // the first entry may be a comment ({"_comment": …}); rules have an "id"
             guard let raw = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
@@ -53,7 +60,7 @@ struct CleanupRule: Decodable, Identifiable, Hashable {
                             mode: r.mode, safety: r.safety, why: CleanupRule.localized(r.why), preselect: r.preselect)
             }
         } catch { NSLog("cleanup-rules.json is invalid: %@", "\(error)"); return [] }
-    }()
+    }
 
     private static func localized(_ s: String) -> String {
         Bundle.main.localizedString(forKey: s, value: s, table: nil)
@@ -78,12 +85,14 @@ struct CleanupGroup: Identifiable {
 
 extension Array where Element == FileNode {
     /// Applies every rule to the scanned roots. Rules whose folders aren't in the
-    /// scan (or are empty) are left out.
-    func cleanupGroups(rules: [CleanupRule] = CleanupRule.all, now: Date = Date()) -> [CleanupGroup] {
+    /// scan (or are empty) are left out. `home` replaces "~" in the rules; `running`
+    /// (bundle IDs of open apps) is read from the system when nil.
+    func cleanupGroups(rules: [CleanupRule] = CleanupRule.all, home: String = NSHomeDirectory(),
+                       running: Set<String>? = nil, now: Date = Date()) -> [CleanupGroup] {
         var out: [CleanupGroup] = []
-        let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        let running = running ?? Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
         for rule in rules {
-            let locations = rule.expandedPaths.compactMap { locate($0) }.filter { $0.isDirectory }
+            let locations = rule.expandedPaths(home: home).compactMap { locate($0) }.filter { $0.isDirectory }
             guard !locations.isEmpty else { continue }
             var items: [FileNode] = []
             switch rule.mode {
