@@ -3432,16 +3432,6 @@
         }
       }
     },
-    "Mapped by Legroom": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mapeados pelo Legroom"
-          }
-        }
-      }
-    },
     "May belong to a command-line tool with the same name. Select it only if you're sure.": {
       "localizations": {
         "pt-BR": {
@@ -4359,7 +4349,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purgáveis pelo sistema"
+            "value": "macOS libera sozinho"
           }
         }
       }

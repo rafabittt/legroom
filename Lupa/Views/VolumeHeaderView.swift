@@ -42,7 +42,7 @@ struct VolumeHeaderView: View {
                                  caption: String(localized: "as in System Settings"))
                         .staggeredAppear(index: 2, trigger: trigger)
                     if let root = state.rootNode {
-                        GradientCard(title: String(localized: "Mapped by Legroom"), value: root.allocatedSize, kind: .mapped,
+                        GradientCard(title: String(localized: "Mapped"), value: root.allocatedSize, kind: .mapped,
                                      caption: state.mapRestored ? String(localized: "scanned \(state.mapDate.map { Format.since($0) } ?? "")") : String(localized: "\(Format.count(root.fileCount)) items in \(scanTime)"),
                                      help: String(localized: "Differences from 'Used' come from folders without read permission, snapshots and APFS metadata."))
                             .staggeredAppear(index: 3, trigger: trigger)

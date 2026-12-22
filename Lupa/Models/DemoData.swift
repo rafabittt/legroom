@@ -16,7 +16,7 @@ enum DemoData {
     /// Where the Map opens: the made-up home folder (the disk root is mostly one big "Users" tile).
     static let startPath = "/Users/alex"
 
-    /// Shown as the scan time on the "Mapped by Legroom" card.
+    /// Shown as the scan time on the "Mapped" card.
     static let scanDuration: TimeInterval = 41.7
 
     /// File type icons only (never the real file's icon), so nothing is looked up on disk.

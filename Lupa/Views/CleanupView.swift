@@ -42,18 +42,12 @@ struct CleanupView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "sparkles").font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.success)
-                        VStack(alignment: .leading, spacing: 1) {
-                            let amount = Text(Format.bytes(suggestedBytes)).font(.system(size: 13, weight: .semibold)).foregroundStyle(.primary)
-                            (suggestedIDs.count == 1
-                             ? Text("Selected \(amount) in 1 item, out of \(Format.bytes(reclaimable)) reclaimable.")
-                             : Text("Selected \(amount) in \(suggestedIDs.count) items, out of \(Format.bytes(reclaimable)) reclaimable."))
-                                .foregroundStyle(.muted)
-                                .lineLimit(1).truncationMode(.tail)
-                            Text(markedEverything
-                                 ? String(localized: "You selected everything, including items that need review. Check the list before moving.")
-                                 : String(localized: "Only what the Mac recreates on its own, unchanged for days and not in use by an open app. The rest is up to you."))
-                                .font(.system(size: 11)).foregroundStyle(markedEverything ? AnyShapeStyle(Color(hex: scheme == .dark ? 0xFFD60A : 0xB45309)) : AnyShapeStyle(.faint)).lineLimit(1)
-                        }
+                        let amount = Text(Format.bytes(suggestedBytes)).font(.system(size: 13, weight: .semibold)).foregroundStyle(.primary)
+                        (suggestedIDs.count == 1
+                         ? Text("Selected \(amount) in 1 item, out of \(Format.bytes(reclaimable)) reclaimable.")
+                         : Text("Selected \(amount) in \(suggestedIDs.count) items, out of \(Format.bytes(reclaimable)) reclaimable."))
+                            .foregroundStyle(.muted)
+                            .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
                         Menu {
                             Button { checked = suggestedIDs } label: { Label("Conservative Suggestion Only", systemImage: "sparkles") }
@@ -89,6 +83,13 @@ struct CleanupView: View {
                     .font(.system(size: 12))
                     .padding(.horizontal, 4)
                     .animation(.spring(response: 0.3, dampingFraction: 0.85), value: checked == suggestedIDs)
+                    Text(markedEverything
+                         ? String(localized: "You selected everything, including items that need review. Check the list before moving.")
+                         : String(localized: "Only what the Mac recreates on its own, unchanged for days and not in use by an open app. The rest is up to you."))
+                        .font(.system(size: 11)).foregroundStyle(markedEverything ? AnyShapeStyle(Color(hex: scheme == .dark ? 0xFFD60A : 0xB45309)) : AnyShapeStyle(.faint))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 4)
                     ScrollView {
                         LazyVStack(spacing: 10) {
                             ForEach(Array(groups.enumerated()), id: \.element.id) { i, g in
