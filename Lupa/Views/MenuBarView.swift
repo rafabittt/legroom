@@ -286,19 +286,7 @@ private struct MiniMemoryCard: View {
                 }
                 .lineLimit(1).fixedSize()
                 MemoryBar(memory: m, height: 6)
-                HStack(spacing: 8) {
-                    if state.memoryCleaning {
-                        ProgressView().controlSize(.small)
-                        Text("Asking the system for memory…").font(.system(size: 11)).foregroundStyle(.muted)
-                    } else {
-                        PillButton(title: String(localized: "Free Up Memory"), systemImage: "wind", prominent: false, compact: true) { state.cleanMemory() }
-                        if let o = state.memoryOutcome {
-                            Text(o.freed > 50_000_000 ? String(localized: "Freed \(Format.memory(o.freed))") : String(localized: "Already had room"))
-                                .font(.system(size: 11)).foregroundStyle(.muted).monospacedDigit().lineLimit(1)
-                        }
-                    }
-                }
-                .padding(.top, 2)
+                MemoryAction().padding(.top, 2)
             } else {
                 Text("Couldn't read memory.").font(.system(size: 12)).foregroundStyle(.muted)
             }

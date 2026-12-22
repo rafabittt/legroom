@@ -231,11 +231,10 @@ final class AppState {
         DebugLaunch.verboseLog("tick \(metricsTicks) \(metricsOwners.sorted())")
         if metricsTicks % 2 == 0 {
             Task.detached(priority: .utility) { [weak self] in
-                let byCPU = ProcessInfoRow.top(byCPU: true)
-                let byMem = ProcessInfoRow.top(byCPU: false)
+                let top = ProcessInfoRow.top()
                 let totals = NetworkMonitor.systemTotals()
                 let thermal = Thermal.read()
-                await self?.applyReadings(byCPU: byCPU, byMemory: byMem, thermal: thermal, totals: totals)
+                await self?.applyReadings(byCPU: top.byCPU, byMemory: top.byMemory, thermal: thermal, totals: totals)
             }
         }
         metricsTicks += 1
@@ -253,13 +252,14 @@ final class AppState {
     /// Who is showing metrics right now ("resumo", "barra"). Readings only run
     /// while the set isn't empty, at a single 1.5 s cadence, so the Overview and
     /// the menu bar item open at the same time don't double the frequency.
-    private(set) var metricsOwners: Set<String> = []
+    /// A name can appear twice: when a screen comes back, its new task may start before the old one ends.
+    private(set) var metricsOwners: [String] = []
     private var metricsLoop: Task<Void, Never>?
 
     /// Keeps readings on while the caller's task is alive.
     /// Use in `.task { await state.withMetrics("name") }`: cancelling the task turns them off.
     func withMetrics(_ owner: String) async {
-        metricsOwners.insert(owner)
+        metricsOwners.append(owner)
         if metricsLoop == nil {
             DebugLaunch.verboseLog("readings on (\(owner))")
             metricsLoop = Task { @MainActor [weak self] in
@@ -270,7 +270,7 @@ final class AppState {
             }
         }
         while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
-        metricsOwners.remove(owner)
+        if let i = metricsOwners.firstIndex(of: owner) { metricsOwners.remove(at: i) }
         if metricsOwners.isEmpty {
             metricsLoop?.cancel()
             metricsLoop = nil
@@ -422,7 +422,7 @@ final class AppState {
 
         weak let weakSelf = self
         scanTask = Task.detached(priority: .userInitiated) {
-            let scanner = FTSScanner(root: url, token: token) { p in
+            let scanner = FTSScanner(root: url, token: token, workers: 4) { p in
                 Task { @MainActor in
                     guard let self = weakSelf, self.cancelToken === token else { return }
                     self.progress = p
@@ -540,6 +540,8 @@ final class AppState {
                     return
                 }
                 Trail.note("saved scan opened in \(String(format: "%.2f", Date().timeIntervalSince(started))) s")
+                // what went to the Trash while it was being read
+                MapStore.remove((self.savedMaps[info.sourceID]?.removed ?? []).filter { !info.removed.contains($0) }, from: root)
                 self.rootNode = root
                 self.currentNode = root
                 self.scanDuration = info.duration
@@ -552,19 +554,23 @@ final class AppState {
 
     /// Records in the saved file what left the tree (so it doesn't come back on reopening).
     private func noteRemovedFromSavedMap(_ paths: [String]) {
-        guard let s = selectedSource, var info = savedMaps[s.id], !paths.isEmpty,
-              let root = rootNode, root.path == info.rootPath else { return }
-        let prefix = info.rootPath.hasSuffix("/") ? info.rootPath : info.rootPath + "/"
-        let inside = paths.filter { $0.hasPrefix(prefix) }
-        guard !inside.isEmpty else { return }
-        info.removed += inside
-        info.allocatedSize = root.allocatedSize
-        info.fileCount = root.fileCount
-        if (info.language ?? "pt-BR") != SavedMapInfo.currentLanguage { info.summaries = [:] }
-        for (g, text) in Self.summaries(of: goalResults.filter { $0.value.fromMap }) { info.summaries[g.rawValue] = text }
-        info.language = SavedMapInfo.currentLanguage
-        savedMaps[s.id] = info
-        MapStore.writeInfo(info)
+        for (id, saved) in savedMaps {
+            var info = saved
+            let prefix = info.rootPath.hasSuffix("/") ? info.rootPath : info.rootPath + "/"
+            let inside = paths.filter { $0.hasPrefix(prefix) }
+            guard !inside.isEmpty else { continue }
+            info.removed += inside
+            // the totals and summaries can only be redone when that Map is the one open
+            if id == selectedSource?.id, let root = rootNode, root.path == info.rootPath {
+                info.allocatedSize = root.allocatedSize
+                info.fileCount = root.fileCount
+                if (info.language ?? "pt-BR") != SavedMapInfo.currentLanguage { info.summaries = [:] }
+                for (g, text) in Self.summaries(of: goalResults.filter { $0.value.fromMap }) { info.summaries[g.rawValue] = text }
+                info.language = SavedMapInfo.currentLanguage
+            }
+            savedMaps[id] = info
+            MapStore.writeInfo(info)
+        }
     }
 
     func cancelScan() {
@@ -617,9 +623,18 @@ final class AppState {
         quickLook.preview(node.url)
     }
 
+    /// The screens don't offer the Trash for these; `confirmTrash` still checks every item.
+    func neverMoves(_ node: FileNode) -> Bool {
+        TrashGuard.neverMoves(node.path, home: DebugLaunch.demo ? DemoData.startPath : NSHomeDirectory())
+    }
+
     func requestTrash(_ node: FileNode) { requestTrash([node]) }
     func requestTrash(_ nodes: [FileNode]) {
         guard !DebugLaunch.demo else { return }   // demo items aren't real files
+        if let node = nodes.first, nodes.allSatisfy(neverMoves) {
+            errorMessage = String(localized: "\(node.name): this folder belongs to macOS or holds your files, so Legroom never moves it.")
+            return
+        }
         // apps only: opens the uninstall review, with the app's leftovers
         if !nodes.isEmpty, nodes.allSatisfy({ $0.category == .application }) {
             startUninstall(nodes)
@@ -665,15 +680,20 @@ final class AppState {
         pendingUninstall = nil
         Trail.note("uninstall: \(plan.apps.count) apps, \(plan.selected.count) leftovers")
         Task { @MainActor in
-            // asks it to quit, like ⌘Q, and waits a bit
+            // asks it to quit, like ⌘Q, and waits. It may be asking whether to save something,
+            // so it is never forced: if it stays open, nothing is moved.
             for app in plan.running where !app.isTerminated { app.terminate() }
-            for _ in 0..<40 where plan.running.contains(where: { !$0.isTerminated }) {
+            for _ in 0..<100 where plan.running.contains(where: { !$0.isTerminated }) {
                 try? await Task.sleep(for: .milliseconds(150))
             }
-            for app in plan.running where !app.isTerminated { app.forceTerminate() }
+            if let open = plan.running.first(where: { !$0.isTerminated }) {
+                Trail.note("uninstall: stopped, the app is still open")
+                errorMessage = String(localized: "\(open.localizedName ?? plan.apps[0].name) is still open, so nothing was moved to the Trash. Quit it, then try again.")
+                return
+            }
             if !plan.running.isEmpty { try? await Task.sleep(for: .milliseconds(400)) }
 
-            for l in plan.leftovers where plan.selected.contains(l.id) { AppLeftovers.unloadIfLaunchAgent(l.url) }
+            for l in plan.leftovers where plan.selected.contains(l.id) && TrashGuard.refusal(for: l.url) == nil { AppLeftovers.unloadIfLaunchAgent(l.url) }
             let items = plan.apps.map { TrashItem(url: $0.url, bytes: $0.allocatedSize, node: $0, label: $0.name) }
                 + plan.leftovers.filter { plan.selected.contains($0.id) }.map { TrashItem(url: $0.url, bytes: $0.bytes, node: nil, label: $0.displayPath) }
             await trash(items)
@@ -723,20 +743,24 @@ final class AppState {
         func done(_ item: TrashItem) {
             bytes += item.bytes; moved += 1
             removedPaths.append(item.url.path)
-            let node = item.node ?? rootNode.flatMap { root in root.node(atPath: item.url.path).flatMap { $0 === root ? nil : $0 } }
-            guard let node else { return }
-            if selectedNode === node { selectedNode = nil }
-            if currentNode === node { currentNode = node.parent }
-            // scope root (e.g. all of ~/.npm/_cacache): removed from the results
-            for g in goalResults.keys { goalResults[g]?.roots.removeAll { $0 === node } }
-            if node.parent != nil {
-                MapStore.treeLock.lock(); node.detachFromParent(); MapStore.treeLock.unlock()
+            // each tab may have scanned the item into its own tree: it leaves all of them
+            let path = item.url.path
+            var nodes = item.node.map { [$0] } ?? []
+            for root in [rootNode].compactMap({ $0 }) + goalResults.values.flatMap(\.roots) {
+                if let n = root.node(atPath: path), n !== rootNode, !nodes.contains(where: { $0 === n }) { nodes.append(n) }
+            }
+            for node in nodes {
+                if selectedNode === node { selectedNode = nil }
+                if currentNode === node { currentNode = node.parent }
+                // scope root (e.g. all of ~/.npm/_cacache): removed from the results
+                for g in goalResults.keys { goalResults[g]?.roots.removeAll { $0 === node } }
+                if node.parent != nil { MapStore.treeLock.withLock { node.detachFromParent() } }
             }
         }
 
         for item in items {
             if let refusal = TrashGuard.refusal(for: item.url, wasLink: item.node?.isSymlink) {
-                Trail.note("refused to move \(item.url.path): \(refusal)")
+                Trail.note("refused to move an item: \(refusal)")
                 failures.append(refusal == .protected
                     ? String(localized: "\(item.label): this folder belongs to macOS or holds your files, so Legroom never moves it.")
                     : String(localized: "\(item.label): it changed since the scan. Scan again and check it."))

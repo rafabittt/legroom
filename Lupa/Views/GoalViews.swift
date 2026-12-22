@@ -67,7 +67,7 @@ struct SelectionBar: View {
                     .font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize()
                     .padding(.horizontal, 12).padding(.vertical, 7)
                     .foregroundStyle(.white)
-                    .background(Capsule().fill(Theme.destructive))
+                    .background(Capsule().fill(Theme.destructiveFill))
                     .opacity(count == 0 ? 0.4 : 1)
             }
             .buttonStyle(.plain)
@@ -89,6 +89,7 @@ struct ItemRow: View {
     @Environment(AppState.self) private var state
     @Environment(\.colorScheme) private var scheme
     @State private var hover = false
+    @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: 10) {
@@ -113,6 +114,12 @@ struct ItemRow: View {
             .fill(state.selectedNode === node ? Color.primary.opacity(scheme == .dark ? 0.12 : 0.07)
                                                : (hover ? Color.primary.opacity(0.04) : .clear)))
         .contentShape(Rectangle())
+        .focusable()
+        .focused($focused)
+        .focusEffectDisabled()   // the system ring ignores the rounded corners
+        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
+            .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: focused ? 3 : 0))
+        .onKeyPress(keys: [.space, .return], phases: .down) { _ in state.selectedNode = node; return .handled }
         .onTapGesture { state.selectedNode = node }
         .onHover { hover = $0 }
         .contextMenu { NodeContextMenu(node: node) }

@@ -29,6 +29,15 @@ struct SavedMapInfo: Codable, Equatable {
         (language ?? "pt-BR") == Self.currentLanguage ? summaries : [:]
     }
     var removed: [String] = []
+
+    /// Saving the tree takes a moment. If something went to the Trash meanwhile, that is
+    /// already on disk, and this version (made when the save started) must not undo it.
+    func keepingRemovals(of onDisk: SavedMapInfo?) -> SavedMapInfo {
+        guard let onDisk, onDisk.date == date, !onDisk.removed.isEmpty else { return self }
+        var out = onDisk
+        out.nodeCount = nodeCount
+        return out
+    }
 }
 
 enum MapStore {
@@ -72,7 +81,11 @@ enum MapStore {
         return out
     }
 
-    static func writeInfo(_ info: SavedMapInfo) {
+    private static let infoLock = NSLock()
+
+    static func writeInfo(_ info: SavedMapInfo) { infoLock.withLock { write(info) } }
+
+    private static func write(_ info: SavedMapInfo) {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -88,35 +101,46 @@ enum MapStore {
 
     /// Saves the tree and the summary. Call off the main thread.
     static func save(root: FileNode, info: SavedMapInfo) throws {
-        var w = Writer()
-        w.bytes(magic)
-        treeLock.lock()
-        w.node(root)
-        treeLock.unlock()
-        let raw = Data(w.buf)
-        let packed = try (raw as NSData).compressed(using: .lzfse) as Data
+        let (packed, count) = try encode(root)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try packed.write(to: treeURL(info.sourceID), options: .atomic)
         var info = info
-        info.nodeCount = w.count
-        writeInfo(info)
+        info.nodeCount = count
+        infoLock.withLock {
+            let onDisk = (try? Data(contentsOf: infoURL(info.sourceID))).flatMap { try? JSONDecoder().decode(SavedMapInfo.self, from: $0) }
+            write(info.keepingRemovals(of: onDisk))
+        }
+    }
+
+    static func encode(_ root: FileNode) throws -> (data: Data, count: Int) {
+        var w = Writer()
+        w.bytes(magic)
+        treeLock.withLock { w.node(root) }
+        return (try (Data(w.buf) as NSData).compressed(using: .lzfse) as Data, w.count)
     }
 
     // MARK: Load
 
     /// Reads the saved tree. Call off the main thread.
     static func load(_ info: SavedMapInfo) throws -> FileNode {
-        let packed = try Data(contentsOf: treeURL(info.sourceID))
+        try decode(Data(contentsOf: treeURL(info.sourceID)), removed: info.removed)
+    }
+
+    static func decode(_ packed: Data, removed: [String] = []) throws -> FileNode {
         let raw = try (packed as NSData).decompressed(using: .lzfse) as Data
         return try raw.withUnsafeBytes { (p: UnsafeRawBufferPointer) -> FileNode in
             var r = Reader(p: p)
             guard r.bytes(magic.count) == magic else { throw CocoaError(.fileReadCorruptFile) }
             let root = try r.node(parent: nil)
             // what went to the Trash after the scan
-            for path in info.removed {
-                if let n = root.node(atPath: path), n !== root { n.detachFromParent() }
-            }
+            remove(removed, from: root)
             return root
+        }
+    }
+
+    static func remove(_ paths: [String], from root: FileNode) {
+        for path in paths {
+            if let n = root.node(atPath: path), n !== root { n.detachFromParent() }
         }
     }
 
@@ -198,12 +222,18 @@ enum MapStore {
             let u = try varint()
             return Int64(bitPattern: (u >> 1) ^ (0 &- (u & 1)))
         }
+        /// A length or a number of children. Each takes at least one byte, so a value larger
+        /// than what's left in the file means the file is damaged.
+        mutating func count() throws -> Int {
+            let v = try varint()
+            guard v <= UInt64(p.count - i) else { throw CocoaError(.fileReadCorruptFile) }
+            return Int(v)
+        }
         mutating func int() throws -> Int64 { Int64(clamping: try varint()) }
 
         mutating func node(parent: FileNode?) throws -> FileNode {
             let f = try byte()
-            let len = Int(try varint())
-            guard i + len <= p.count else { throw CocoaError(.fileReadCorruptFile) }
+            let len = try count()
             let name = String(decoding: UnsafeRawBufferPointer(rebasing: p[i..<(i + len)]), as: UTF8.self)
             i += len
             let allocated = try int()
@@ -217,7 +247,7 @@ enum MapStore {
             n.accessDenied = f & Flags.denied != 0
             if dir {
                 n.fileCount = Int(clamping: try int())
-                let k = Int(try varint())
+                let k = try count()
                 var kids: [FileNode] = []
                 kids.reserveCapacity(k)
                 for _ in 0..<k { kids.append(try node(parent: n)) }

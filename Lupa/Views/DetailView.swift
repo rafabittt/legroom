@@ -52,21 +52,30 @@ struct DetailView: View {
                     Button("Quick Look") { state.previewWithQuickLook(node) }
                         .keyboardShortcut(.space, modifiers: [])
                 }
-                Button(role: .destructive) {
-                    state.requestTrash(node)
-                } label: {
-                    Label(node.category == .application ? String(localized: "Uninstall") : String(localized: "Move to Trash"),
-                          systemImage: node.category == .application ? "xmark.app" : "trash")
-                        .font(.system(size: 12, weight: .semibold))
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .foregroundStyle(.white)
-                        .background(Capsule().fill(Theme.destructive))
+                if state.neverMoves(node) {
+                    Text(node.isDirectory && node.category != .application
+                         ? "Legroom never moves this folder. Open it to see what's inside."
+                         : "This is part of macOS, so Legroom never moves it.")
+                        .font(.system(size: 11.5)).foregroundStyle(.muted)
+                        .multilineTextAlignment(.trailing).frame(maxWidth: 210, alignment: .trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Button(role: .destructive) {
+                        state.requestTrash(node)
+                    } label: {
+                        Label(node.category == .application ? String(localized: "Uninstall") : String(localized: "Move to Trash"),
+                              systemImage: node.category == .application ? "xmark.app" : "trash")
+                            .font(.system(size: 12, weight: .semibold))
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .foregroundStyle(.white)
+                            .background(Capsule().fill(Theme.destructiveFill))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isCurrentFolder && node === state.rootNode)
+                    .help(node.category == .application
+                          ? String(localized: "Moves the app to the Trash. You confirm first and can restore it. Preferences and caches in ~/Library stay.")
+                          : String(localized: "Nothing is permanently deleted. You confirm first and can restore it from the Trash."))
                 }
-                .buttonStyle(.plain)
-                .disabled(isCurrentFolder && node === state.rootNode)
-                .help(node.category == .application
-                      ? String(localized: "Moves the app to the Trash. You confirm first and can restore it. Preferences and caches in ~/Library stay.")
-                      : String(localized: "Nothing is permanently deleted. You confirm first and can restore it from the Trash."))
             }
             .controlSize(.small)
         }

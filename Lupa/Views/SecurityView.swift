@@ -9,14 +9,17 @@ struct SecurityScreen: View {
     var body: some View {
         let checking = state.goalScanning.contains(.security)
         VStack(spacing: 12) {
-            GoalHeader(goal: .security) {
-                if let r = state.securityReport, !checking {
-                    MapDateLabel(date: r.date, restored: true, prefix: String(localized: "checked"))
-                    RefreshButton { state.runSecurityCheck() }
+            // before the first check the empty state below already asks the question
+            if state.securityReport != nil || checking {
+                GoalHeader(goal: .security) {
+                    if let r = state.securityReport, !checking {
+                        MapDateLabel(date: r.date, restored: true, prefix: String(localized: "checked"))
+                        RefreshButton { state.runSecurityCheck() }
+                    }
                 }
+                .padding(.horizontal, 24)
+                .padding(.top, 18)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 18)
 
             ZStack(alignment: .bottom) {
                 Group {

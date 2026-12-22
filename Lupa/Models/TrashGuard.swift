@@ -42,6 +42,11 @@ enum TrashGuard {
         return protectedTrees.contains { path == $0 || path.hasPrefix($0 + "/") }
     }
 
+    /// For the screens: true when asking to move this path would always end in a refusal.
+    static func neverMoves(_ path: String, home: String = NSHomeDirectory()) -> Bool {
+        isProtected(normalized(path), home: normalized(home))
+    }
+
     /// Standard form for comparing: no trailing slash, no "." or "..", no double slashes.
     /// Links in the path are not resolved on purpose: the Trash moves the link itself, not its target.
     static func normalized(_ path: String) -> String {

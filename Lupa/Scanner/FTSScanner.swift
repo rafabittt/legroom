@@ -38,19 +38,99 @@ enum ScanError: LocalizedError {
 ///   by a firmlink; cutting at device boundaries would leave the whole disk out.
 ///   Instead, we explicitly skip /Volumes, /dev, and /System/Volumes.
 /// - Hard links (st_nlink > 1) are counted only once, by the (dev, inode) pair.
+/// - `workers` > 1 (the Map) lists the first levels alone, then scans the folders found
+///   there side by side: most of the time is the file system answering, so waiting for
+///   several folders at once finishes sooner. The resulting tree is the same, except that
+///   a file with names in two folders may be counted in either one.
 /// - The size shown is the allocated size (st_blocks * 512), which is what actually
 ///   comes back as free space when deleted. The logical size (st_size) is kept too.
 struct FTSScanner {
     static let skippedPaths: Set<String> = ["/Volumes", "/dev", "/System/Volumes", "/Network", "/.vol", "/cores"]
 
+    /// How deep the first pass goes before splitting the work: enough for the home
+    /// folder not to be a single piece.
+    static let splitLevel = 4
+
     let root: URL
     let token: CancelToken
+    var workers = 1
     let progressInterval: TimeInterval = 0.15
     let onProgress: @Sendable (ScanProgress) -> Void
 
     func run() throws -> FileNode {
-        let rootPath = root.path
-        let rootNode = FileNode(name: rootPath, isDirectory: true, isHidden: false)
+        let rootNode = FileNode(name: root.path, isDirectory: true, isHidden: false)
+        let shared = Shared()
+        var pieces: [FileNode] = []
+        try walk(root.path, into: rootNode, shared: shared, splitting: workers > 1 ? { pieces.append($0) } : nil)
+        if !pieces.isEmpty {
+            let queue = WorkQueue(pieces)
+            DispatchQueue.concurrentPerform(iterations: workers) { _ in
+                while let node = queue.next(), !token.isCancelled {
+                    // a piece that can't be opened stays empty; canceling is checked after the loop
+                    try? walk(node.path, into: node, shared: shared)
+                }
+            }
+            if token.isCancelled { throw ScanError.cancelled }
+            // The folders above each piece were closed before it was measured.
+            for node in pieces {
+                var above = node.parent
+                while let folder = above {
+                    folder.allocatedSize += node.allocatedSize
+                    folder.logicalSize += node.logicalSize
+                    folder.fileCount += node.fileCount
+                    above = folder.parent
+                }
+            }
+        }
+        shared.finish(allocated: rootNode.allocatedSize, path: root.path, onProgress)
+        rootNode.sortChildrenRecursively()
+        return rootNode
+    }
+
+    /// Hands out the pieces, one at a time, to whoever is free.
+    private final class WorkQueue: @unchecked Sendable {
+        private let lock = NSLock()
+        private var pending: ArraySlice<FileNode>
+        init(_ nodes: [FileNode]) { pending = nodes[...] }
+        func next() -> FileNode? { lock.withLock { pending.popFirst() } }
+    }
+
+    /// What every worker adds to: the counters on screen and the hard links already counted.
+    private final class Shared: @unchecked Sendable {
+        private let lock = NSLock()
+        private var total = ScanProgress()
+        private var lastReport = Date()
+        private var seenHardLinks: [UInt64: Set<UInt64>] = [:]   // dev -> inodes
+
+        /// True the first time this file shows up under any of its names.
+        func isFirstLink(dev: UInt64, inode: UInt64) -> Bool {
+            lock.withLock { seenHardLinks[dev, default: []].insert(inode).inserted }
+        }
+        /// Adds a worker's counts since its last call, and shows the total if it's time to.
+        func add(_ p: ScanProgress, every interval: TimeInterval, _ show: (ScanProgress) -> Void) {
+            let shown: ScanProgress? = lock.withLock {
+                total.files += p.files
+                total.directories += p.directories
+                total.allocatedBytes += p.allocatedBytes
+                total.deniedDirectories += p.deniedDirectories
+                total.currentPath = p.currentPath
+                let now = Date()
+                guard now.timeIntervalSince(lastReport) >= interval else { return nil }
+                lastReport = now
+                return total
+            }
+            if let shown { show(shown) }
+        }
+        func finish(allocated: Int64, path: String, _ show: (ScanProgress) -> Void) {
+            total.allocatedBytes = allocated
+            total.currentPath = path
+            show(total)
+        }
+    }
+
+    /// Reads one folder's whole tree into `rootNode`. With `splitting`, folders at
+    /// `splitLevel` are created but handed over instead of being read.
+    private func walk(_ rootPath: String, into rootNode: FileNode, shared: Shared, splitting: ((FileNode) -> Void)? = nil) throws {
         var argv: [UnsafeMutablePointer<CChar>?] = [strdup(rootPath), nil]
         defer { free(argv[0]) }
         guard let fts = fts_open(&argv, FTS_PHYSICAL | FTS_NOCHDIR, nil) else {
@@ -59,21 +139,18 @@ struct FTSScanner {
         defer { fts_close(fts) }
 
         var stack: [FileNode] = []
-        var seenHardLinks: [UInt64: Set<UInt64>] = [:]   // dev -> inodes
         var progress = ScanProgress()
-        var lastReport = Date()
         var counter = 0
+        defer { flush(rootPath) }
 
-        func report(_ path: String, force: Bool = false) {
+        func flush(_ path: String) {
+            progress.currentPath = path
+            shared.add(progress, every: progressInterval, onProgress)
+            progress = ScanProgress()
+        }
+        func report(_ path: String) {
             counter += 1
-            if force || counter % 512 == 0 {
-                let now = Date()
-                if force || now.timeIntervalSince(lastReport) >= progressInterval {
-                    progress.currentPath = path
-                    onProgress(progress)
-                    lastReport = now
-                }
-            }
+            if counter % 512 == 0 { flush(path) }
         }
 
         while let ent = fts_read(fts) {
@@ -104,7 +181,12 @@ struct FTSScanner {
                                     parent: stack.last)
                 if let st = ent.pointee.fts_statp { apply(stat: st, to: node) }
                 stack.last?.children.append(node)
-                stack.append(node)
+                if let splitting, Int(level) == Self.splitLevel {
+                    fts_set(fts, ent, FTS_SKIP)
+                    splitting(node)
+                } else {
+                    stack.append(node)
+                }
                 progress.directories += 1
                 report(path)
 
@@ -150,7 +232,7 @@ struct FTSScanner {
                 let logical = Int64(s.st_size)
                 if s.st_nlink > 1 {
                     let dev = UInt64(bitPattern: Int64(s.st_dev))
-                    if seenHardLinks[dev, default: []].insert(UInt64(s.st_ino)).inserted == false {
+                    if !shared.isFirstLink(dev: dev, inode: UInt64(s.st_ino)) {
                         allocated = 0
                     }
                 }
@@ -177,10 +259,6 @@ struct FTSScanner {
             parent.logicalSize += node.logicalSize
             parent.fileCount += node.fileCount
         }
-        progress.allocatedBytes = rootNode.allocatedSize
-        report(rootPath, force: true)
-        rootNode.sortChildrenRecursively()
-        return rootNode
     }
 
     private func apply(stat st: UnsafeMutablePointer<stat>, to node: FileNode) {
