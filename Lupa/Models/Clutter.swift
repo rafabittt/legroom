@@ -151,13 +151,13 @@ enum Duplicates {
             return out
         }.value
 
+        // one pass over the files, filling each group's signatures
+        var signed: [[String: [FileNode]]] = Array(repeating: [:], count: candidates.count)
+        for (r, sig) in zip(refs, signatures) {
+            if let sig { signed[r.group][sig, default: []].append(candidates[r.group][r.index]) }
+        }
         var groups: [DuplicateGroup] = []
-        for (g, files) in candidates.enumerated() {
-            var bySig: [String: [FileNode]] = [:]
-            for (n, r) in refs.enumerated() where r.group == g {
-                guard let sig = signatures[n] else { continue }
-                bySig[sig, default: []].append(files[r.index])
-            }
+        for bySig in signed {
             for (sig, dup) in bySig where dup.count > 1 {
                 let sorted = dup.sorted { ($0.lastUsed ?? .distantPast) > ($1.lastUsed ?? .distantPast) }
                 groups.append(DuplicateGroup(id: sig, files: sorted))

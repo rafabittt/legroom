@@ -422,7 +422,7 @@ final class AppState {
 
         weak let weakSelf = self
         scanTask = Task.detached(priority: .userInitiated) {
-            let scanner = FTSScanner(root: url, token: token) { p in
+            let scanner = FTSScanner(root: url, token: token, workers: 4) { p in
                 Task { @MainActor in
                     guard let self = weakSelf, self.cancelToken === token else { return }
                     self.progress = p
