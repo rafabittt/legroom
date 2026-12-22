@@ -98,8 +98,12 @@ struct DiskHealth: Equatable {
         return (HSB.mix(lo.a, hi.a, t).color, HSB.mix(lo.b, hi.b, t).color)
     }
 
+    /// Stays green for as long as the label says the disk is healthy: amber only
+    /// comes with the notice at 80 %, not halfway there.
+    var colorFraction: Double { level < .caution ? min(fraction, 0.65) : fraction }
+
     func gradientColors(dark: Bool) -> (Color, Color) {
-        Self.colors(dark ? Self.dark : Self.light, at: fraction)
+        Self.colors(dark ? Self.dark : Self.light, at: colorFraction)
     }
 
     /// Default diagonal gradient for the cards.

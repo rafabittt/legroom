@@ -15,6 +15,12 @@ struct DiskHealthTests {
         #expect(level(total: 2_000 * gb, usedPercent: used) == expected)
     }
 
+    @Test("The color turns amber together with the notice, not before")
+    func colorFollowsTheLabel() {
+        #expect(DiskHealth(fraction: 0.79).colorFraction == 0.65)
+        #expect(DiskHealth(fraction: 0.80).colorFraction == 0.80)
+    }
+
     @Test("Less than 20 GB free is critical at any percentage")
     func fewGigabytes() {
         #expect(DiskHealth(used: 230 * gb, total: 250 * gb).level == .warning)       // exactly 20 GB free
