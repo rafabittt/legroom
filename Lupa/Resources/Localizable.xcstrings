@@ -4334,16 +4334,6 @@
         }
       }
     },
-    "Purgeable (in available)": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purgáveis (já nos livres)"
-          }
-        }
-      }
-    },
     "Purgeable by System": {
       "localizations": {
         "pt-BR": {

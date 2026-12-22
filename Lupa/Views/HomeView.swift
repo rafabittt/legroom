@@ -292,7 +292,7 @@ private struct DiskCard: View {
                     Text("\(Format.bytes(v.usedCapacity)) used of \(Format.bytes(v.totalCapacity)). \(Format.bytes(v.free)) available.")
                         .font(.system(size: 12.5)).foregroundStyle(.muted)
                     HStack(spacing: 18) {
-                        Fact(title: String(localized: "Purgeable (in available)"), value: Format.bytes(v.purgeableEstimate))
+                        Fact(title: String(localized: "Purgeable by System"), value: Format.bytes(v.purgeableEstimate))
                         if let root = state.rootNode {
                             Fact(title: String(localized: "Mapped"), value: Format.bytes(root.allocatedSize))
                         } else if let saved = state.savedMap {

@@ -197,7 +197,7 @@ private struct CleanupGroupCard: View {
                             }
                         }
                         Text(group.rule.why).font(.system(size: 11)).foregroundStyle(.muted)
-                            .lineLimit(expanded ? nil : 1).fixedSize(horizontal: false, vertical: expanded)
+                            .fixedSize(horizontal: false, vertical: true)
                             .multilineTextAlignment(.leading)
                     }
                     Spacer()
