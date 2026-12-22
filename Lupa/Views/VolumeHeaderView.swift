@@ -1,11 +1,17 @@
 import SwiftUI
 
-/// Volume header: name, path and the indicator cards.
+/// Volume header: name, path and the indicator cards on the Map; one line on the other screens.
 struct VolumeHeaderView: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
-        if let v = state.selectedVolume {
+        if let v = state.selectedVolume, state.goal != .map {
+            Text("\(state.selectedSource?.label ?? v.name) · \(Format.bytes(v.free)) available of \(Format.bytes(v.totalCapacity))")
+                .font(.system(size: 12, weight: .medium)).monospacedDigit()
+                .foregroundStyle(.muted).lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 28).padding(.top, 14).padding(.bottom, 12)
+        } else if let v = state.selectedVolume {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(state.selectedSource?.label ?? v.name)

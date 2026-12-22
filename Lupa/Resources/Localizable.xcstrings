@@ -301,6 +301,17 @@
       },
       "shouldTranslate": false
     },
+    "%@ · %@ available of %@": {
+      "comment": "Disk name, free space, total space. One line above the Cleanup, Large, Apps and Clutter screens.",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ livres de %3$@"
+          }
+        }
+      }
+    },
     "%@ · %@ items": {
       "localizations": {
         "en": {
