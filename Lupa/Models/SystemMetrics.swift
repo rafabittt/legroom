@@ -96,8 +96,8 @@ struct ProcessInfoRow: Identifiable, Equatable {
     /// Processes grouped by app: helpers ("Google Chrome Helper (Renderer)",
     /// "Claude Helper") add up into the owning app, as Activity Monitor does in its
     /// per-app view. Anything that doesn't belong to an open app shows as a system process.
-    static func top(byCPU: Bool, limit: Int = 6) -> [ProcessInfoRow] {
-        guard let text = SystemTool.run("/bin/ps", ["-Aceo", "pid=,pcpu=,rss=,comm="], timeout: 5)?.output else { return [] }
+    static func top(limit: Int = 6) -> (byCPU: [ProcessInfoRow], byMemory: [ProcessInfoRow]) {
+        guard let text = SystemTool.run("/bin/ps", ["-Aceo", "pid=,pcpu=,rss=,comm="], timeout: 5)?.output else { return ([], []) }
         let me = ProcessInfo.processInfo.processIdentifier
         let myBundle = Bundle.main.bundleIdentifier
 
@@ -125,9 +125,8 @@ struct ProcessInfoRow: Identifiable, Equatable {
             acc.cpu += cpu; acc.mem += rssKB * 1024; acc.name = name; acc.isApp = isApp
             byKey[key] = acc
         }
-        var rows = byKey.map { ProcessInfoRow(pid: $0.key, name: $0.value.name, cpu: $0.value.cpu, memory: $0.value.mem, isApp: $0.value.isApp) }
-        rows.sort { byCPU ? $0.cpu > $1.cpu : $0.memory > $1.memory }
-        return Array(rows.prefix(limit))
+        let rows = byKey.map { ProcessInfoRow(pid: $0.key, name: $0.value.name, cpu: $0.value.cpu, memory: $0.value.mem, isApp: $0.value.isApp) }
+        return (Array(rows.sorted { $0.cpu > $1.cpu }.prefix(limit)), Array(rows.sorted { $0.memory > $1.memory }.prefix(limit)))
     }
 }
 

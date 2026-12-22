@@ -231,11 +231,10 @@ final class AppState {
         DebugLaunch.verboseLog("tick \(metricsTicks) \(metricsOwners.sorted())")
         if metricsTicks % 2 == 0 {
             Task.detached(priority: .utility) { [weak self] in
-                let byCPU = ProcessInfoRow.top(byCPU: true)
-                let byMem = ProcessInfoRow.top(byCPU: false)
+                let top = ProcessInfoRow.top()
                 let totals = NetworkMonitor.systemTotals()
                 let thermal = Thermal.read()
-                await self?.applyReadings(byCPU: byCPU, byMemory: byMem, thermal: thermal, totals: totals)
+                await self?.applyReadings(byCPU: top.byCPU, byMemory: top.byMemory, thermal: thermal, totals: totals)
             }
         }
         metricsTicks += 1
