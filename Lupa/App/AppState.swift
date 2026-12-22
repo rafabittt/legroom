@@ -623,9 +623,18 @@ final class AppState {
         quickLook.preview(node.url)
     }
 
+    /// The screens don't offer the Trash for these; `confirmTrash` still checks every item.
+    func neverMoves(_ node: FileNode) -> Bool {
+        TrashGuard.neverMoves(node.path, home: DebugLaunch.demo ? DemoData.startPath : NSHomeDirectory())
+    }
+
     func requestTrash(_ node: FileNode) { requestTrash([node]) }
     func requestTrash(_ nodes: [FileNode]) {
         guard !DebugLaunch.demo else { return }   // demo items aren't real files
+        if let node = nodes.first, nodes.allSatisfy(neverMoves) {
+            errorMessage = String(localized: "\(node.name): this folder belongs to macOS or holds your files, so Legroom never moves it.")
+            return
+        }
         // apps only: opens the uninstall review, with the app's leftovers
         if !nodes.isEmpty, nodes.allSatisfy({ $0.category == .application }) {
             startUninstall(nodes)

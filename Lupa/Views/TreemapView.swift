@@ -118,7 +118,9 @@ struct NodeContextMenu: View {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(node.path, forType: .string)
         }
-        Divider()
-        Button(node.category == .application ? String(localized: "Uninstall…") : String(localized: "Move to Trash…"), role: .destructive) { state.requestTrash(node) }
+        if !state.neverMoves(node) {
+            Divider()
+            Button(node.category == .application ? String(localized: "Uninstall…") : String(localized: "Move to Trash…"), role: .destructive) { state.requestTrash(node) }
+        }
     }
 }
