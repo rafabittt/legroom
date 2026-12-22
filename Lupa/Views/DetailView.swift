@@ -68,7 +68,7 @@ struct DetailView: View {
                             .font(.system(size: 12, weight: .semibold))
                             .padding(.horizontal, 12).padding(.vertical, 6)
                             .foregroundStyle(.white)
-                            .background(Capsule().fill(Theme.destructive))
+                            .background(Capsule().fill(Theme.destructiveFill))
                     }
                     .buttonStyle(.plain)
                     .disabled(isCurrentFolder && node === state.rootNode)

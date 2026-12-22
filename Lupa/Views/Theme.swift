@@ -42,6 +42,8 @@ enum Theme {
     static let lightHairline = Color.black.opacity(0.06)
     static let darkHairline = Color.white.opacity(0.08)
     static let destructive = Color(hex: 0xFF3B30)
+    /// Behind white text: 5.4:1, where `destructive` gives 3.6:1.
+    static let destructiveFill = Color(hex: 0xD70015)
     static let success = Color(hex: 0x34C759)
     /// Text on a success tint: readable green (Grafite #17663F; a lighter green in dark mode).
     static func successText(_ dark: Bool) -> Color { dark ? Color(hex: 0x4ADE80) : Color(hex: 0x17663F) }
