@@ -5,12 +5,6 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  // pause looping animations while their element is off screen
-  const onScreen = new WeakMap();
-  const vis = new IntersectionObserver(es => es.forEach(e => onScreen.set(e.target, e.isIntersecting)));
-  const inView = (el) => { if (!onScreen.has(el)) { onScreen.set(el, false); vis.observe(el); } return onScreen.get(el); };
-
-
   // ---------- squarified treemap (Bruls, Huizing & van Wijk), as in the app ----------
   function squarify(values, x, y, w, h) {
     const total = values.reduce((a, b) => a + b.v, 0) || 1;
@@ -67,25 +61,12 @@
     draw();
     addEventListener("resize", () => draw(), { passive: true });
     if (!reduce) {
-      // a few blocks go to the Trash once, then the hero holds still
-      let left = 4;
-      const iv = setInterval(() => {
-        if (document.hidden || !inView(tree)) return;
-        if (left-- <= 0) return clearInterval(iv);
-        // highlight one block, then send it to the Trash and let the rest take the room
-        const candidates = data.filter(d => d.v > 10);
-        const pick = candidates[Math.floor(Math.random() * candidates.length)];
-        const el = els.get(pick.id); if (!el) return;
+      // one block goes to the Trash, once, and leaves some legroom; then the hero holds still
+      setTimeout(() => {
+        const pick = data.filter(d => d.v > 10)[4], el = pick && els.get(pick.id); if (!el) return;
         el.classList.add("hot");
-        setTimeout(() => {
-          el.classList.add("gone");
-          setTimeout(() => {
-            data = data.filter(d => d.id !== pick.id);
-            if (data.length < 30) data.push({ id: id++, v: rnd() }, { id: id++, v: rnd() * .5 });
-            draw();
-          }, 450);
-        }, 900);
-      }, 2600);
+        setTimeout(() => el.classList.add("gone"), 900);
+      }, 1200);
     }
   }
 
@@ -94,33 +75,7 @@
   const onScroll = () => nav && nav.classList.toggle("scrolled", scrollY > 30);
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-  // ---------- reveal + per-section triggers ----------
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add("in");
-      e.target.dispatchEvent(new CustomEvent("enter"));
-      io.unobserve(e.target);
-    });
-  }, { threshold: .18 });
-  $$(".rv, [data-enter]").forEach(el => io.observe(el));
-
-  // count-up numbers
-  $$("[data-count]").forEach(el => {
-    const to = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), suf = el.dataset.suffix || "";
-    const fmt = new Intl.NumberFormat(document.documentElement.lang, { minimumFractionDigits: dec, maximumFractionDigits: dec });
-    const host = el.closest("[data-enter]") || el;
-    if (!reduce) el.textContent = fmt.format(0) + suf;
-    host.addEventListener("enter", () => {
-      if (reduce) { el.textContent = fmt.format(to) + suf; return; }
-      const t0 = performance.now(), dur = 1500;
-      const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
-        el.textContent = fmt.format(to * e) + suf; if (k < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-    });
-  });
-
-  // ---------- bento: mini treemap with labels; hover a block to "drill in" ----------
+  // ---------- bento: mini treemap with labels ----------
   const mini = $(".mini-tree");
   if (mini) {
     const apps = JSON.parse(mini.dataset.items);
@@ -130,109 +85,35 @@
       el.style.background = `rgba(${palette[i % palette.length]},.30)`;
       el.innerHTML = `<div>${a.n}<small>${a.s}</small></div>`; mini.appendChild(el); return el;
     });
-    let focus = -1;
     const lay = () => {
       const W = mini.clientWidth, H = mini.clientHeight;
-      const vals = apps.map((a, i) => ({ id: i, v: a.v * (i === focus ? 2.4 : 1) }));
+      const vals = apps.map((a, i) => ({ id: i, v: a.v }));
       squarify(vals, 0, 0, W, H).forEach(d => Object.assign(els[d.id].style,
         { left: d.x + 2 + "px", top: d.y + 2 + "px", width: d.w - 4 + "px", height: d.h - 4 + "px" }));
     };
-    els.forEach((el, i) => { el.addEventListener("pointerenter", () => { focus = i; lay(); }); });
-    mini.addEventListener("pointerleave", () => { focus = -1; lay(); });
     lay(); addEventListener("resize", lay, { passive: true });
   }
 
-  // ---------- bento: uninstall — leftovers get checked, then go to the Trash ----------
-  const ul = $(".ulist");
-  if (ul) {
-    const items = $$("li", ul), total = $("[data-utotal]");
-    const run = () => {
-      if (reduce) { items.forEach(li => li.classList.add("on")); return; }
-      items.forEach(li => li.classList.remove("on", "out"));
-      items.forEach((li, i) => setTimeout(() => li.classList.add("on"), 300 + i * 260));
-      setTimeout(() => items.forEach((li, i) => setTimeout(() => li.classList.add("out"), i * 90)), 300 + items.length * 260 + 900);
-      setTimeout(() => { items.forEach(li => li.classList.remove("on", "out")); }, 300 + items.length * 260 + 900 + items.length * 90 + 1300);
-    };
-    ul.closest("[data-enter]").addEventListener("enter", () => {
-      run();
-    });
-    if (total) total.textContent = total.dataset.v;
-  }
-
-  // ---------- bento: clutter — duplicates light up in pairs ----------
-  const dupes = $$(".dupe");
-  if (dupes.length && !reduce) {
-    const pairs = [[0, 5], [2, 7], [1, 6], [3, 4]];
-    // one pass through the pairs when the card comes into view, then all pairs stay marked
-    dupes[0].closest("article").setAttribute("data-enter", "");
-    io.observe(dupes[0].closest("article"));
-    dupes[0].closest("article").addEventListener("enter", () => {
-      pairs.forEach((p, k) => setTimeout(() => p.forEach(i => dupes[i].classList.add("same")), 400 + k * 500));
-    });
-  }
-
-  // ---------- showcase tabs (auto-advance until the user picks one; pause on hover/focus) ----------
+  // ---------- tour tabs (nothing changes on its own) ----------
   const show = $(".show");
   if (show) {
-    const tabs = $$(".tab", show), imgs = $$(".screens img", show), cap = $(".caption", show);
-    let cur = 0, timer, manual = true;   // Grafite: nothing moves on its own
+    const tabs = $$(".tab", show), shots = $$(".shot", show), cap = $(".caption", show);
     const go = (i) => {
-      cur = i;
-      tabs.forEach((t, j) => { t.setAttribute("aria-selected", j === i); t.tabIndex = j === i ? 0 : -1; const p = $(".prog", t); p.style.animation = "none"; p.offsetWidth; p.style.animation = manual ? "none" : ""; });
-      imgs.forEach((im, j) => { im.classList.toggle("on", j === i); j === i ? im.removeAttribute("aria-hidden") : im.setAttribute("aria-hidden", "true"); });
+      tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; });
+      shots.forEach((s, j) => s.classList.toggle("on", j === i));
       cap.textContent = tabs[i].dataset.caption;
-      clearTimeout(timer);
-      if (!manual) timer = setTimeout(() => (show.classList.contains("paused") || document.hidden || !inView(show)) ? go(cur) : go((cur + 1) % tabs.length), 6000);
+      tabs[i].focus();
     };
-    const pick = (i) => { manual = true; go(i); tabs[i].focus(); };
     tabs.forEach((t, i) => {
-      t.addEventListener("click", () => pick(i));
+      t.addEventListener("click", () => go(i));
       t.addEventListener("keydown", (e) => {
         const n = tabs.length, k = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
-        if (k !== undefined) { e.preventDefault(); pick(k); }
+        if (k !== undefined) { e.preventDefault(); go(k); }
       });
     });
-    const pause = () => show.classList.add("paused"), resume = () => show.classList.remove("paused");
-    show.addEventListener("pointerenter", pause); show.addEventListener("pointerleave", resume);
-    show.addEventListener("focusin", pause); show.addEventListener("focusout", resume);
-    go(0);
-  }
-
-  // ---------- manifesto: words light up as you scroll ----------
-  const man = $(".manifesto");
-  if (man && !reduce) {
-    const words = $$(".w", man);
-    let ticking = false;
-    const lit = () => {
-      ticking = false;
-      const r = man.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35)));
-      const n = Math.round(p * words.length);
-      words.forEach((w, i) => w.classList.toggle("lit", i < n));
-    };
-    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(lit); } }, { passive: true });
-    lit();
-  }
-
-  // ---------- under the hood: the terminal types itself ----------
-  const pre = $(".term pre");
-  if (pre) {
-    const html = pre.innerHTML;
-    if (!reduce) {
-      pre.innerHTML = '<span class="caret"></span>';
-      pre.closest("[data-enter]").addEventListener("enter", () => {
-        // type plain text, then swap in the highlighted version
-        const tmp = document.createElement("div"); tmp.innerHTML = html; const text = tmp.textContent;
-        let i = 0;
-        const tick = () => {
-          i = Math.min(text.length, i + (text[i] === "\n" ? 1 : 3));
-          pre.textContent = text.slice(0, i); pre.insertAdjacentHTML("beforeend", '<span class="caret"></span>');
-          if (i < text.length) setTimeout(tick, text[i - 1] === "\n" ? 140 : 16);
-          else pre.innerHTML = html + '<span class="caret"></span>';
-        };
-        tick();
-      });
-    }
+    // the other screenshots download only when someone gets close to the tabs
+    const warm = () => $$("img", show).forEach((im) => { im.loading = "eager"; });
+    ["pointerenter", "focusin", "touchstart"].forEach((e) => $(".tabs", show).addEventListener(e, warm, { once: true, passive: true }));
   }
 
   // ---------- live data from GitHub: stars, latest version and size ----------
