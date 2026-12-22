@@ -49,7 +49,7 @@ enum AgentReview {
             out += "\n\n## \(name)\(first.needsReview ? " (Legroom marks this group \"review first\")" : "")\n"
             out += "Legroom's note: \(first.note)\n"
             for i in list {
-                out += "- \(i.path) | \(bytes(i.bytes)) | last changed \(i.modified.map(day) ?? "unknown")\n"
+                out += "- \(listed(i.path)) | \(bytes(i.bytes)) | last changed \(i.modified.map(day) ?? "unknown")\n"
             }
         }
         out += """
@@ -92,14 +92,25 @@ enum AgentReview {
     /// cares about) keeps the whole item: when in doubt, the answer only ever narrows the selection.
     /// `unknown` counts kept paths that match no item.
     static func match(keep: [String], items: [String]) -> (kept: Set<String>, unknown: Int) {
-        let normalizedItems = items.map(normalized)
+        let normalizedItems = items.map { (path: normalized($0), shown: listed(normalized($0))) }
         var kept: Set<String> = []
         var unknown = 0
         for p in Set(keep.map(normalized)) {
-            let hits = normalizedItems.filter { p == $0 || p.hasPrefix($0 == "/" ? "/" : $0 + "/") }
+            let hits = normalizedItems.filter { item in
+                p == item.shown || p.hasPrefix(item.shown == "/" ? "/" : item.shown + "/")
+                    || item.shown.hasPrefix(p + " | ")   // the name itself has " | ", where path(from:) cuts the line
+            }.map(\.path)
             if hits.isEmpty { unknown += 1 } else { kept.formUnion(hits) }
         }
         return (kept, unknown)
+    }
+
+    /// The path as one line of the prompt. A file name can contain line breaks, and whatever
+    /// came after one would read as an instruction to the agent instead of as a name.
+    static func listed(_ path: String) -> String {
+        String(String.UnicodeScalarView(path.unicodeScalars.map {
+            CharacterSet.newlines.contains($0) || CharacterSet.controlCharacters.contains($0) ? "?" : $0
+        }))
     }
 
     /// A list line to a normalized absolute path; ignores the template's placeholder.

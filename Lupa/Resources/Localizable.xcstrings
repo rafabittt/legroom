@@ -176,6 +176,16 @@
         }
       }
     },
+    "%@ is still open, so nothing was moved to the Trash. Quit it, then try again.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ainda está aberto, então nada foi para a Lixeira. Feche o app e tente de novo."
+          }
+        }
+      }
+    },
     "%@ is using %@%% of the CPU. Asks the app to quit, like ⌘Q.": {
       "localizations": {
         "en": {

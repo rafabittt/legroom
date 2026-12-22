@@ -156,6 +156,8 @@ targets:
       - path: Lupa/Models/Formatting.swift
       - path: Lupa/Models/Clutter.swift
       - path: Lupa/Scanner/FTSScanner.swift
+      - path: Lupa/Models/MapStore.swift
+      - path: Lupa/Models/AppLeftovers.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.rafabitt.legroom.tests

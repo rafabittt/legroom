@@ -114,7 +114,8 @@ extension Array where Element == FileNode {
         var bySize: [Int64: [FileNode]] = [:]
         for folder in self {
             walk(folder, depth: 0) { f in
-                guard !f.isSymlink, f.logicalSize >= 1_000_000 else { return }
+                // nothing on disk: the file is only in iCloud, and comparing it would download it
+                guard !f.isSymlink, f.logicalSize >= 1_000_000, f.allocatedSize > 0 else { return }
                 bySize[f.logicalSize, default: []].append(f)
             }
         }
@@ -125,31 +126,42 @@ extension Array where Element == FileNode {
 
 /// Duplicates phase 2: content signature, off the main thread.
 enum Duplicates {
-    private struct CacheKey: Hashable { let path: String; let size: Int64; let modified: Date? }
+    private struct CacheKey: Hashable { let path: String; let size: Int64; let modified: Date?; let full: Bool }
     private static var cache: [CacheKey: String] = [:]
     private static let lock = NSLock()
 
-    /// Files up to this size are read in full; above it, the signature uses the
-    /// start, middle, and end (8 MiB each), which is enough in practice.
+    /// Files up to this size are read in full. Above it, the start, middle, and end
+    /// (8 MiB each) are compared first, and only the files that match there are read in full.
     static let fullHashLimit: Int64 = 1_000_000_000
 
     /// Resolves candidate groups into confirmed groups. `progress` receives
     /// how many files have been read so far.
-    static func resolve(_ candidates: [[FileNode]], progress: @escaping @Sendable (Int) -> Void) async -> [DuplicateGroup] {
+    static func resolve(_ candidates: [[FileNode]], fullHashLimit: Int64 = fullHashLimit, progress: @escaping @Sendable (Int) -> Void) async -> [DuplicateGroup] {
         struct Ref: Sendable { let group: Int; let index: Int; let path: String; let size: Int64; let modified: Date? }
         var refs: [Ref] = []
         for (g, files) in candidates.enumerated() {
             for (i, f) in files.enumerated() { refs.append(Ref(group: g, index: i, path: f.path, size: f.logicalSize, modified: f.modified)) }
         }
         let work = refs
-        let signatures: [String?] = await Task.detached(priority: .utility) {
+        let hashing = Task.detached(priority: .utility) {
             var out: [String?] = Array(repeating: nil, count: work.count)
             for (n, r) in work.enumerated() {
-                out[n] = signature(path: r.path, size: r.size, modified: r.modified)
+                if Task.isCancelled { return out }
+                out[n] = signature(path: r.path, size: r.size, modified: r.modified, full: r.size <= fullHashLimit)
                 if n % 8 == 0 { progress(n + 1) }
             }
+            // large files that looked the same in the samples: the whole content decides
+            let large = work.indices.filter { work[$0].size > fullHashLimit && out[$0] != nil }
+            for same in Dictionary(grouping: large, by: { out[$0] }).values {
+                for n in same {
+                    if Task.isCancelled { return out }
+                    out[n] = same.count > 1 ? signature(path: work[n].path, size: work[n].size, modified: work[n].modified, full: true) : nil
+                }
+            }
             return out
-        }.value
+        }
+        let signatures = await withTaskCancellationHandler { await hashing.value } onCancel: { hashing.cancel() }
+        guard !Task.isCancelled else { return [] }
 
         // one pass over the files, filling each group's signatures
         var signed: [[String: [FileNode]]] = Array(repeating: [:], count: candidates.count)
@@ -167,8 +179,8 @@ enum Duplicates {
         return groups
     }
 
-    private static func signature(path: String, size: Int64, modified: Date?) -> String? {
-        let key = CacheKey(path: path, size: size, modified: modified)
+    private static func signature(path: String, size: Int64, modified: Date?, full: Bool) -> String? {
+        let key = CacheKey(path: path, size: size, modified: modified, full: full)
         lock.lock(); let hit = cache[key]; lock.unlock()
         if let hit { return hit }
         guard let fh = FileHandle(forReadingAtPath: path) else { return nil }
@@ -180,13 +192,14 @@ enum Duplicates {
                 try fh.seek(toOffset: offset)
                 var remaining = bytes
                 while remaining > 0 {
+                    if Task.isCancelled { return false }
                     guard let d = try fh.read(upToCount: min(chunk, remaining)), !d.isEmpty else { break }
                     hasher.update(data: d); remaining -= d.count
                 }
                 return true
             } catch { return false }
         }
-        if size <= fullHashLimit {
+        if full {
             guard feed(0, Int(size)) else { return nil }
         } else {
             let sample = 8 << 20
