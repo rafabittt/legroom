@@ -15,6 +15,9 @@ struct MemorySnapshot: Equatable {
     /// Space that can still be handed to apps without compressing or paging.
     var available: UInt64 { free + inactive }
 
+    /// Same limit as the "under pressure" labels below.
+    var isUnderPressure: Bool { usedFraction >= 0.85 }
+
     var pressureLabel: String {
         switch usedFraction {
         case ..<0.65: return String(localized: "Memory has room")

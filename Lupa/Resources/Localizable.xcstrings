@@ -3147,6 +3147,17 @@
         }
       }
     },
+    "Nothing to do right now": {
+      "comment": "Memory card, when memory isn't under pressure.",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada a fazer agora"
+          }
+        }
+      }
+    },
     "Opens the developer's GitHub profile": {
       "comment": "Accessibility hint of the sidebar signature.",
       "localizations": {
