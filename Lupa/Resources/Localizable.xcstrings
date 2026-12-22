@@ -2492,36 +2492,6 @@
         }
       }
     },
-    "Hold for %@ seconds to start.": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segure por %@ segundos para começar."
-          }
-        }
-      }
-    },
-    "Hold to Scan %@": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segure para analisar %@"
-          }
-        }
-      }
-    },
-    "Hold to start. Releasing early cancels.": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segure para começar. Soltar antes cancela."
-          }
-        }
-      }
-    },
     "Home": {
       "localizations": {
         "pt-BR": {
@@ -2865,16 +2835,6 @@
         }
       }
     },
-    "Keep holding…": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continue segurando…"
-          }
-        }
-      }
-    },
     "Keeps the system files of macOS read-only, even for apps with administrator rights.": {
       "localizations": {
         "pt-BR": {
@@ -3045,12 +3005,12 @@
         }
       }
     },
-    "Legroom is open on Cleanup. Hold the button to scan.": {
+    "Legroom is open on Cleanup. Click Scan Now to start.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abri o Legroom na Limpeza. Segure o botão para ler."
+            "value": "Abri o Legroom na Limpeza. Clique em Ler agora para começar."
           }
         }
       }
@@ -3096,12 +3056,12 @@
         }
       }
     },
-    "Legroom scans the disk once and answers the questions in the sidebar. Nothing runs on its own: the scan starts only when you hold the button. Nothing is deleted unless you ask, and removed items go to the Trash.": {
+    "Legroom scans the disk once and answers the questions in the sidebar. Nothing runs on its own: the scan starts only when you click. Nothing is deleted unless you ask, and removed items go to the Trash.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Legroom lê o disco uma vez e responde às perguntas da barra lateral. Nada roda sozinho: a leitura só começa quando você segurar o botão. Nada é apagado sem você pedir, e remoções vão para o Lixo."
+            "value": "O Legroom lê o disco uma vez e responde às perguntas da barra lateral. Nada roda sozinho: a leitura só começa quando você clicar. Nada é apagado sem você pedir, e remoções vão para o Lixo."
           }
         }
       }
@@ -4601,16 +4561,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lendo caches e logs"
-          }
-        }
-      }
-    },
-    "Scanning disk": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lendo o disco"
           }
         }
       }

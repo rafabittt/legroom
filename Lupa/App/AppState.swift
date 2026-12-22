@@ -125,7 +125,7 @@ final class AppState {
     }
 
     /// Picks a goal in the sidebar. Never starts a scan by itself: the goal's
-    /// screen asks the user (the "Scan Now" button, or the Map's press-and-hold).
+    /// screen asks the user (the "Scan Now" button).
     func selectGoal(_ g: Goal) {
         Trail.note("screen: \(g.rawValue)")
         goal = g

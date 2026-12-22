@@ -120,20 +120,21 @@ struct StartView: View {
                 VStack(spacing: 8) {
                     Text("What's taking up space on \(source.label)?")
                         .font(.system(size: 26, weight: .semibold)).tracking(-0.6)
-                    Text("Legroom scans the disk once and answers the questions in the sidebar. Nothing runs on its own: the scan starts only when you hold the button. Nothing is deleted unless you ask, and removed items go to the Trash.")
+                    Text("Legroom scans the disk once and answers the questions in the sidebar. Nothing runs on its own: the scan starts only when you click. Nothing is deleted unless you ask, and removed items go to the Trash.")
                         .font(.system(size: 13)).foregroundStyle(.muted)
                         .multilineTextAlignment(.center).frame(maxWidth: 480)
                 }
-                HoldButton(title: String(localized: "Hold to Scan \(source.label)"), fill: state.health.accent(dark: scheme == .dark)) {
-                    state.startScan()
-                }
-                .frame(width: 340)
-                .padding(.top, 10)
+                PillButton(title: String(localized: "Scan Now"), systemImage: "arrow.right") { state.startScan() }
+                    .keyboardShortcut(.defaultAction)
+                    .padding(.top, 10)
                 HStack(spacing: 6) {
                     Image(systemName: state.health.symbol).foregroundStyle(state.health.accent(dark: scheme == .dark))
                     Text(state.health.label).font(.system(size: 12, weight: .medium))
-                    Text("·").foregroundStyle(.faint)
-                    Text(source.url.path).font(.system(size: 11, design: .monospaced)).foregroundStyle(.faint)
+                    // the whole disk is just "/", which says nothing to most people
+                    if source.url.path != "/" {
+                        Text("·").foregroundStyle(.faint)
+                        Text(source.url.path).font(.system(size: 11, design: .monospaced)).foregroundStyle(.faint)
+                    }
                 }
                 .padding(.top, 6)
             } else {

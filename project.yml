@@ -141,6 +141,8 @@ targets:
       - path: Lupa/Models/TrashMover.swift
       - path: Lupa/App/Trail.swift
       - path: Lupa/App/UpdateBanner.swift
+      - path: Lupa/App/StarPromptSchedule.swift
+      - path: Lupa/Views/DiskHealth.swift
       - path: Lupa/App/FullDiskAccess.swift
       # --demo's made-up data, with the model types it is built from
       - path: Lupa/Models/DemoData.swift
