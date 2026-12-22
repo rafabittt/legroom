@@ -13,7 +13,6 @@ struct LegroomApp: App {
     init() {
         Trail.note("launched: version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"), arguments \(CommandLine.arguments.count - 1)")
         DebugLaunch.early()
-        _ = Updates.shared   // starts Sparkle's scheduler (Release builds)
     }
 
     var body: some Scene {
@@ -88,6 +87,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         MoveToApplications.offerIfNeeded()
         StarPrompt.showIfDue()
+        // after the main window is on screen
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { Updates.shared.start() }
     }
 
     /// Also when the app comes back after days in the menu bar.

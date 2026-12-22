@@ -37,12 +37,7 @@ final class Updates: ObservableObject {
     var updater: SPUUpdater { controller.updater }
 
     private init() {
-        #if DEBUG
-        let start = CommandLine.arguments.contains("--check-updates")
-        #else
-        let start = !CommandLine.arguments.contains("--snapshot")
-        #endif
-        controller = SPUStandardUpdaterController(startingUpdater: start, updaterDelegate: delegate, userDriverDelegate: userDriverDelegate)
+        controller = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: delegate, userDriverDelegate: userDriverDelegate)
         delegate.owner = self
         userDriverDelegate.owner = self
         updater.publisher(for: \.canCheckForUpdates)
@@ -53,9 +48,19 @@ final class Updates: ObservableObject {
             let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
             banner.found(version: UpdateBannerState.demoVersion(after: current))
         }
+    }
+
+    /// Starts Sparkle's scheduler. Called a moment after launch: on the second launch
+    /// Sparkle asks its question, and with that window already up the main one never opened.
+    func start() {
         #if DEBUG
-        // --check-updates: probe the feed silently and log the result (no UI)
-        if start { updater.checkForUpdateInformation() }
+        guard CommandLine.arguments.contains("--check-updates") else { return }
+        controller.startUpdater()
+        // probe the feed silently and log the result (no UI)
+        updater.checkForUpdateInformation()
+        #else
+        guard !CommandLine.arguments.contains("--snapshot") else { return }
+        controller.startUpdater()
         #endif
     }
 
