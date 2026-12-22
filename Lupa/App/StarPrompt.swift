@@ -21,6 +21,8 @@ enum StarPrompt {
         // A moment after the window appears, so it doesn't pop up over an empty screen.
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             guard forced ? !shownThisRun : isDue() else { return }
+            // Another question is open (Sparkle's): one at a time, this one waits for next time.
+            guard !Updates.shared.updater.sessionInProgress else { return }
             shownThisRun = true
             show()
         }
