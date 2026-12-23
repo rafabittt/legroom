@@ -10,7 +10,7 @@ struct TrashGuardTests {
                       "/Users", "/Volumes", "/private/var/db/receipts", "/Users/someone", "/Users/someone/Documents",
                       "/Users/someone/Library", "/Users/someone/Library/Caches", "/Users/someone/.Trash"])
     func protected(path: String) {
-        #expect(TrashGuard.isProtected(TrashGuard.normalized(path), home: home))
+        #expect(TrashGuard.neverMoves(path, home: home))
     }
 
     @Test("What Legroom normally offers stays allowed",
@@ -19,14 +19,14 @@ struct TrashGuardTests {
                       "/Users/someone/Library/LaunchAgents/com.example.helper.plist", "/usr/local/Cellar/old",
                       "/Library/LaunchDaemons/com.example.daemon.plist"])
     func allowed(path: String) {
-        #expect(!TrashGuard.isProtected(TrashGuard.normalized(path), home: home))
+        #expect(!TrashGuard.neverMoves(path, home: home))
     }
 
     @Test("Tricks in the path don't get around the rules",
           arguments: ["/Users/someone/Downloads/..", "/Users/someone//Documents/", "/Applications/Nod.app/../..",
                       "/System/./Library", "/Users/someone/Library/Caches/"])
     func normalizedTricks(path: String) {
-        #expect(TrashGuard.isProtected(TrashGuard.normalized(path), home: home))
+        #expect(TrashGuard.neverMoves(path, home: home))
     }
 
     @Test func missingFileIsRefused() {

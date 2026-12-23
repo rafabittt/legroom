@@ -5,12 +5,6 @@ import Foundation
 /// already knows the last-used date), and "how much can be cleaned" is what the last
 /// Cleanup scan, run by you in the app, left saved.
 enum SiriFacts {
-    // MARK: Response language
-
-    /// Siri answers in the system language.
-    static var english: Bool { !(Locale.preferredLanguages.first ?? "pt").hasPrefix("pt") }
-    static func t(_ pt: String, _ en: String) -> String { english ? en : pt }
-
     // MARK: Free space
 
     struct Space {

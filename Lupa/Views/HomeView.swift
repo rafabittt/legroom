@@ -292,7 +292,7 @@ private struct DiskCard: View {
                     Text("\(Format.bytes(v.usedCapacity)) used of \(Format.bytes(v.totalCapacity)). \(Format.bytes(v.free)) available.")
                         .font(.system(size: 12.5)).foregroundStyle(.muted)
                     HStack(spacing: 18) {
-                        Fact(title: String(localized: "Purgeable (in available)"), value: Format.bytes(v.purgeableEstimate))
+                        Fact(title: String(localized: "Purgeable by System"), value: Format.bytes(v.purgeableEstimate))
                         if let root = state.rootNode {
                             Fact(title: String(localized: "Mapped"), value: Format.bytes(root.allocatedSize))
                         } else if let saved = state.savedMap {
@@ -385,16 +385,30 @@ private struct MemoryCard: View {
                 Text("Couldn't read memory.").foregroundStyle(.muted)
             }
             Spacer(minLength: 2)
-            HStack(spacing: 8) {
-                if state.memoryCleaning {
-                    ProgressView().controlSize(.small)
-                    Text("Asking the system for memory…").font(.system(size: 11)).foregroundStyle(.muted)
-                } else {
+            MemoryAction()
+        }
+    }
+}
+
+/// Free Up Memory only when it could help; otherwise a quiet line. The memory details always have the button.
+/// Used in the Overview card and in the menu bar item.
+struct MemoryAction: View {
+    @Environment(AppState.self) private var state
+    var body: some View {
+        HStack(spacing: 8) {
+            if state.memoryCleaning {
+                ProgressView().controlSize(.small)
+                Text("Asking the system for memory…").font(.system(size: 11)).foregroundStyle(.muted)
+            } else {
+                let needed = state.memory?.isUnderPressure == true
+                if needed {
                     PillButton(title: String(localized: "Free Up Memory"), systemImage: "wind", prominent: false, compact: true) { state.cleanMemory() }
-                    if let o = state.memoryOutcome {
-                        Text(o.freed > 50_000_000 ? String(localized: "Freed \(Format.memory(o.freed))") : String(localized: "Already had room"))
-                            .font(.system(size: 11)).foregroundStyle(.muted).monospacedDigit().lineLimit(1)
-                    }
+                }
+                if let o = state.memoryOutcome {
+                    Text(o.freed > 50_000_000 ? String(localized: "Freed \(Format.memory(o.freed))") : String(localized: "Already had room"))
+                        .font(.system(size: 11)).foregroundStyle(.muted).monospacedDigit().lineLimit(1)
+                } else if !needed, state.memory != nil {
+                    Text("Nothing to do right now").font(.system(size: 11)).foregroundStyle(.faint)
                 }
             }
         }

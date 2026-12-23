@@ -77,12 +77,12 @@ struct CleanableIntent: AppIntent {
         Trail.note("siri: CleanableIntent")
         guard let c = SiriFacts.cleanup else {
             // No scan yet: asks before opening the app. The scan itself is still
-            // something you do, by holding the button on the Cleanup screen.
+            // something you do, by clicking the button on the Cleanup screen.
             if #available(macOS 15.0, *) {
                 try await requestConfirmation(actionName: .open, dialog: IntentDialog(stringLiteral: String(localized: "I haven't scanned Cleanup yet. Do you want me to open Legroom there?")))
             }
             await MainActor.run { _ = NSWorkspace.shared.open(LegroomScreen.cleanup.url) }
-            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Legroom is open on Cleanup. Hold the button to scan.")))
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Legroom is open on Cleanup. Click Scan Now to start.")))
         }
         let when = SiriFacts.when(c.date)
         let msg: String

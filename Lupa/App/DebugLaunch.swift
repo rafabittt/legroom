@@ -156,7 +156,7 @@ enum DebugLaunch {
                 log("keyboard lock: blocked \(KeyboardLock.shared.blocked) of 5 key presses")
                 if let path = value("--snapshot"), let w = NSApp.windows.first(where: { $0 is NSPanel && $0.isVisible }),
                    let cg = CGWindowListCreateImage(.null, .optionIncludingWindow, CGWindowID(w.windowNumber), [.boundsIgnoreFraming, .bestResolution]) {
-                    try? NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+                    save(NSBitmapImageRep(cgImage: cg), to: path)
                     log("panel captured: \(path)")
                 }
                 KeyboardLock.shared.unlock()
@@ -219,11 +219,7 @@ enum DebugLaunch {
             if menubar == "render" {
                 let scheme = AppearanceMode(rawValue: value("--appearance") ?? "")?.colorScheme ?? .light
                 let r = ImageRenderer(content: MenuBarPanel().environment(state).environment(\.colorScheme, scheme).environment(\.controlActiveState, .key))
-                r.scale = 2
-                if let img = r.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
-                   let png = rep.representation(using: .png, properties: [:]) {
-                    try? png.write(to: URL(fileURLWithPath: snapshot))
-                }
+                save(r, to: snapshot)
             } else if menubar != nil {
                 // only the menu bar popover (the icon lives in a system scene and isn't included in the capture)
                 capture(windows: [MenuBarPanel.hostWindow].compactMap { $0 }.filter(\.isVisible), to: snapshot)
@@ -244,21 +240,13 @@ enum DebugLaunch {
                 let scheme = AppearanceMode(rawValue: value("--appearance") ?? "")?.colorScheme ?? .light
                 let r = ImageRenderer(content: AgentReviewSheet(request: request, keep: { _ in }, flat: true, sampleAnswer: sample)
                     .environment(\.colorScheme, scheme).environment(\.controlActiveState, .key))
-                r.scale = 2
-                if let img = r.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
-                   let png = rep.representation(using: .png, properties: [:]) {
-                    try? png.write(to: URL(fileURLWithPath: snapshot))
-                }
+                save(r, to: snapshot)
             } else if uninstall != nil {
                 while state.pendingUninstall?.searching == true { try? await Task.sleep(for: .milliseconds(200)) }
                 try? await Task.sleep(for: .seconds(1))
                 // the SwiftUI sheet isn't included in window captures; render the review directly
                 let r = ImageRenderer(content: UninstallSheet(flat: true).environment(state).environment(\.colorScheme, .light).environment(\.controlActiveState, .key))
-                r.scale = 2
-                if let img = r.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
-                   let png = rep.representation(using: .png, properties: [:]) {
-                    try? png.write(to: URL(fileURLWithPath: snapshot))
-                }
+                save(r, to: snapshot)
                 state.pendingUninstall = nil
             } else {
                 captureMainWindow(to: snapshot)
@@ -269,6 +257,17 @@ enum DebugLaunch {
             NSApp.terminate(nil)
             exit(0)
         }
+    }
+
+    /// Renders a view off screen, at 2x, into a PNG.
+    @MainActor private static func save(_ renderer: ImageRenderer<some View>, to path: String) {
+        renderer.scale = 2
+        guard let tiff = renderer.nsImage?.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) else { return }
+        save(rep, to: path)
+    }
+
+    private static func save(_ rep: NSBitmapImageRep, to path: String) {
+        try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
     }
 
     static func log(_ s: String) { FileHandle.standardError.write(("[legroom] " + s + "\n").data(using: .utf8)!) }
@@ -331,9 +330,7 @@ enum DebugLaunch {
               let cg = CGImage(windowListFromArrayScreenBounds: cgBounds, windowArray: array, imageOption: [.boundsIgnoreFraming, .bestResolution]) else {
             log("capture failed (\(ids.count) windows)"); return
         }
-        let rep = NSBitmapImageRep(cgImage: cg)
-        guard let png = rep.representation(using: .png, properties: [:]) else { return }
-        try? png.write(to: URL(fileURLWithPath: path))
+        save(NSBitmapImageRep(cgImage: cg), to: path)
     }
 }
 

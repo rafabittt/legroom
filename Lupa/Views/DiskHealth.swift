@@ -1,58 +1,48 @@
 import SwiftUI
 import AppKit
 
-/// Disk "health" palette: green with plenty of free space, amber when it
-/// starts getting tight, red when it's full. Everything that belongs to "the volume"
+/// Disk "health" palette: green up to 80 % used, amber from there,
+/// orange from 90 %, red from 95 % (or with less than 20 GB free). Everything that belongs to "the volume"
 /// (Used card, orb, ring, main background blob, sidebar bar)
 /// derives from here, so the whole app changes mood as the disk fills up.
 struct DiskHealth: Equatable {
-    /// Severity, 0 = roomy, 1 = full. It's not just the used fraction: it also
-    /// weighs how many GB are left, because 170 GB free on a 500 GB disk
-    /// "looks like" 65 %, but that's already little for someone who edits video or compiles.
+    /// Severity, 0 = roomy, 1 = full. It's the used fraction, the same number the
+    /// app shows, except when only a few GB are left (see `init(used:total:)`).
     let fraction: Double
 
     init(fraction: Double) { self.fraction = min(1, max(0, fraction)) }
 
-    /// The worse of the used fraction and the free-bytes curve.
+    static let cautionAt = 0.80, warningAt = 0.90, criticalAt = 0.95
+    /// Less than this free is critical at any percentage: macOS needs room for
+    /// swap, snapshots and updates.
+    static let criticalFreeBytes: Int64 = 20_000_000_000
+    /// The free-space rule is about a Mac's disk. On a small drive (a 16 GB USB
+    /// stick, even empty) it would always say "almost full", so only the percentage counts.
+    static let smallDiskBytes: Int64 = 100_000_000_000
+
+    /// The used fraction, or critical when less than 20 GB are left.
     init(used: Int64, total: Int64) {
         let f = total > 0 ? Double(used) / Double(total) : 0
         let free = max(0, total - used)
-        self.init(fraction: max(f, Self.severity(freeBytes: free)))
+        let fewLeft = total >= Self.smallDiskBytes && free < Self.criticalFreeBytes
+        self.init(fraction: fewLeft ? max(f, Self.criticalAt) : f)
     }
     init(volume v: Volume) { self.init(used: v.usedCapacity, total: v.totalCapacity) }
 
     static let unknown = DiskHealth(fraction: 0.35)
-
-    /// Free GB → severity curve (piecewise linear). Above 400 GB
-    /// it weighs nothing; 200 GB is already "getting full"; 100 GB is "low on
-    /// space"; 50 GB is critical; 20 GB is the end of the scale.
-    static func severity(freeBytes: Int64) -> Double {
-        let gb = Double(freeBytes) / 1_000_000_000
-        let curve: [(gb: Double, s: Double)] = [(400, 0.0), (300, 0.55), (200, 0.78), (100, 0.87), (50, 0.91), (20, 1.0)]
-        if gb >= curve[0].gb { return 0 }
-        if gb <= curve[curve.count - 1].gb { return 1 }
-        for i in 1..<curve.count where gb >= curve[i].gb {
-            let hi = curve[i - 1], lo = curve[i]
-            let t = (hi.gb - gb) / (hi.gb - lo.gb)
-            return hi.s + (lo.s - hi.s) * t
-        }
-        return 1
-    }
 
     enum Level: Int, Comparable {
         case healthy, fine, caution, warning, critical
         static func < (a: Level, b: Level) -> Bool { a.rawValue < b.rawValue }
     }
 
-    /// Ranges designed for real disks: up to 60 % is fine; macOS
-    /// needs 10–15 % free for snapshots, swap and updates, so
-    /// above 90 % is truly critical (and only the filesystem decides that).
+    /// Calm up to 80 %; a notice from 80 %, low on space from 90 %, critical from 95 %.
     var level: Level {
         switch fraction {
         case ..<0.60: return .healthy
-        case ..<0.75: return .fine
-        case ..<0.85: return .caution
-        case ..<0.90: return .warning
+        case ..<Self.cautionAt: return .fine
+        case ..<Self.warningAt: return .caution
+        case ..<Self.criticalAt: return .warning
         default: return .critical
         }
     }
@@ -83,18 +73,18 @@ struct DiskHealth: Equatable {
     private static let light: [Stop] = [
         Stop(at: 0.00, a: 0x2DD4BF, b: 0x22C55E),   // teal → green
         Stop(at: 0.60, a: 0x4ADE80, b: 0x84CC16),   // green → lime
-        Stop(at: 0.75, a: 0xFACC15, b: 0xF59E0B),   // yellow → amber
-        Stop(at: 0.85, a: 0xFB923C, b: 0xF97316),   // orange
-        Stop(at: 0.90, a: 0xF87171, b: 0xEF4444),   // coral → red (≤10 % free: the threshold macOS needs)
+        Stop(at: 0.80, a: 0xFACC15, b: 0xF59E0B),   // yellow → amber
+        Stop(at: 0.90, a: 0xFB923C, b: 0xF97316),   // orange
+        Stop(at: 0.95, a: 0xF87171, b: 0xEF4444),   // coral → red
         Stop(at: 1.00, a: 0xEF4444, b: 0xBE123C),   // red → crimson
     ]
     /// Dark version: more saturated, so it doesn't look washed out on a dark background.
     private static let dark: [Stop] = [
         Stop(at: 0.00, a: 0x14B8A6, b: 0x16A34A),
         Stop(at: 0.60, a: 0x22C55E, b: 0x65A30D),
-        Stop(at: 0.75, a: 0xEAB308, b: 0xD97706),
-        Stop(at: 0.85, a: 0xF97316, b: 0xEA580C),
-        Stop(at: 0.90, a: 0xEF4444, b: 0xDC2626),
+        Stop(at: 0.80, a: 0xEAB308, b: 0xD97706),
+        Stop(at: 0.90, a: 0xF97316, b: 0xEA580C),
+        Stop(at: 0.95, a: 0xEF4444, b: 0xDC2626),
         Stop(at: 1.00, a: 0xDC2626, b: 0x9F1239),
     ]
 
@@ -108,8 +98,12 @@ struct DiskHealth: Equatable {
         return (HSB.mix(lo.a, hi.a, t).color, HSB.mix(lo.b, hi.b, t).color)
     }
 
+    /// Stays green for as long as the label says the disk is healthy: amber only
+    /// comes with the notice at 80 %, not halfway there.
+    var colorFraction: Double { level < .caution ? min(fraction, 0.65) : fraction }
+
     func gradientColors(dark: Bool) -> (Color, Color) {
-        Self.colors(dark ? Self.dark : Self.light, at: fraction)
+        Self.colors(dark ? Self.dark : Self.light, at: colorFraction)
     }
 
     /// Default diagonal gradient for the cards.

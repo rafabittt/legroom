@@ -176,6 +176,16 @@
         }
       }
     },
+    "%@ is still open, so nothing was moved to the Trash. Quit it, then try again.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ainda está aberto, então nada foi para a Lixeira. Feche o app e tente de novo."
+          }
+        }
+      }
+    },
     "%@ is using %@%% of the CPU. Asks the app to quit, like ⌘Q.": {
       "localizations": {
         "en": {
@@ -290,6 +300,17 @@
         }
       },
       "shouldTranslate": false
+    },
+    "%@ · %@ available of %@": {
+      "comment": "Disk name, free space, total space. One line above the Cleanup, Large, Apps and Clutter screens.",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ livres de %3$@"
+          }
+        }
+      }
     },
     "%@ · %@ items": {
       "localizations": {
@@ -2471,36 +2492,6 @@
         }
       }
     },
-    "Hold for %@ seconds to start.": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segure por %@ segundos para começar."
-          }
-        }
-      }
-    },
-    "Hold to Scan %@": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segure para analisar %@"
-          }
-        }
-      }
-    },
-    "Hold to start. Releasing early cancels.": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segure para começar. Soltar antes cancela."
-          }
-        }
-      }
-    },
     "Home": {
       "localizations": {
         "pt-BR": {
@@ -2844,16 +2835,6 @@
         }
       }
     },
-    "Keep holding…": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continue segurando…"
-          }
-        }
-      }
-    },
     "Keeps the system files of macOS read-only, even for apps with administrator rights.": {
       "localizations": {
         "pt-BR": {
@@ -3024,12 +3005,12 @@
         }
       }
     },
-    "Legroom is open on Cleanup. Hold the button to scan.": {
+    "Legroom is open on Cleanup. Click Scan Now to start.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abri o Legroom na Limpeza. Segure o botão para ler."
+            "value": "Abri o Legroom na Limpeza. Clique em Ler agora para começar."
           }
         }
       }
@@ -3064,12 +3045,23 @@
         }
       }
     },
-    "Legroom scans the disk once and answers the questions in the sidebar. Nothing runs on its own: the scan starts only when you hold the button. Nothing is deleted unless you ask, and removed items go to the Trash.": {
+    "Legroom never moves this folder. Open it to see what's inside.": {
+      "comment": "Map, instead of the Trash button, for folders like Documents or Library.",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Legroom lê o disco uma vez e responde às perguntas da barra lateral. Nada roda sozinho: a leitura só começa quando você segurar o botão. Nada é apagado sem você pedir, e remoções vão para o Lixo."
+            "value": "O Legroom nunca move esta pasta. Abra para ver o que há dentro."
+          }
+        }
+      }
+    },
+    "Legroom scans the disk once and answers the questions in the sidebar. Nothing runs on its own: the scan starts only when you click. Nothing is deleted unless you ask, and removed items go to the Trash.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Legroom lê o disco uma vez e responde às perguntas da barra lateral. Nada roda sozinho: a leitura só começa quando você clicar. Nada é apagado sem você pedir, e remoções vão para o Lixo."
           }
         }
       }
@@ -3111,6 +3103,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deixe o Legroom medir todas as pastas"
+          }
+        }
+      }
+    },
+    "Nothing to do right now": {
+      "comment": "Memory card, when memory isn't under pressure.",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada a fazer agora"
           }
         }
       }
@@ -3385,16 +3388,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mapeados"
-          }
-        }
-      }
-    },
-    "Mapped by Legroom": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mapeados pelo Legroom"
           }
         }
       }
@@ -4301,22 +4294,12 @@
         }
       }
     },
-    "Purgeable (in available)": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purgáveis (já nos livres)"
-          }
-        }
-      }
-    },
     "Purgeable by System": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purgáveis pelo sistema"
+            "value": "macOS libera sozinho"
           }
         }
       }
@@ -4578,16 +4561,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lendo caches e logs"
-          }
-        }
-      }
-    },
-    "Scanning disk": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lendo o disco"
           }
         }
       }
@@ -5233,6 +5206,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Software de terceiros instalado fora do padrão, como o Homebrew em Macs Intel."
+          }
+        }
+      }
+    },
+    "This is part of macOS, so Legroom never moves it.": {
+      "comment": "Map, instead of the Trash button, for files inside system folders.",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto faz parte do macOS, então o Legroom nunca move."
           }
         }
       }

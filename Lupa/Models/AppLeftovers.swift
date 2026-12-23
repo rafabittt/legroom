@@ -157,12 +157,21 @@ enum AppLeftovers {
         return s
     }
 
-    private static func matchesID(_ entry: String, _ ids: Set<String>) -> Bool {
+    private static func matchesID(_ entry: String, _ ids: Set<String>) -> Bool { longestID(entry, ids) > 0 }
+
+    /// Length of the longest id the entry's name matches (0: none).
+    private static func longestID(_ entry: String, _ ids: Set<String>) -> Int {
         let e = stem(entry)
-        return ids.contains { id in
+        return ids.lazy.filter { id in
             e == id || e.hasPrefix(id + ".") || e.hasSuffix("." + id) || e.hasPrefix(id + "_") || e.hasPrefix(id + "-")
                 || e.contains("." + id + ".")   // TEAMID.id.something
-        }
+        }.map(\.count).max() ?? 0
+    }
+
+    /// Whether an entry is another installed app's. The most specific id wins:
+    /// `com.google.Chrome.canary` matches both Chrome's id and Canary's, and is Canary's.
+    static func belongsToOther(_ entry: String, mine: Set<String>, others: Set<String>) -> Bool {
+        longestID(entry, others) > longestID(entry, mine)
     }
 
     /// Exact name, or the name followed by "-"/"_" (nod-desktop, nod-updater,
@@ -218,7 +227,7 @@ enum AppLeftovers {
                 }
                 guard ok else { continue }
                 // does it belong to another installed app (same id or same name)?
-                if matchesID(e, others) && !matchesID(e, ident.ids) { continue }
+                if belongsToOther(e, mine: ident.ids, others: others) { continue }
                 if !matchesID(e, ident.ids) && matchesName(e, other.names) { continue }
                 let path = (dir as NSString).appendingPathComponent(e)
                 guard !appPaths.contains(path), seen.insert(path).inserted else { continue }
