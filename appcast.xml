@@ -6,6 +6,25 @@
     <description>Legroom updates</description>
     <language>en</language>
     <item>
+      <title>Legroom 1.0.14</title>
+      <pubDate>Wed, 23 Dec 2026 01:53:55 GMT</pubDate>
+      <sparkle:version>25</sparkle:version>
+      <sparkle:shortVersionString>1.0.14</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/rafabittt/legroom/releases/tag/v1.0.14</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h3>Legroom 1.0.14</h3>
+<ul>
+<li><b>The Map starts with one click.</b> Press Scan Now, like on the other screens. Scanning the Map and looking for duplicates are also faster.</li>
+<li><b>A calmer disk notice.</b> It appears from 80% used, says you are low on space from 90%, and only calls it critical from 95% or with less than 20 GB free.</li>
+<li><b>More developer caches.</b> Legroom now finds the caches of pip, uv, Poetry and NuGet. Thanks to @NginxL.</li>
+<li><b>Safer cleaning.</b> Extra checks when you uninstall apps or remove duplicates. This version also includes a security fix, so we recommend updating.</li>
+<li><b>Easier to read and use.</b> Clearer texts, better contrast and better keyboard use. Free Up Memory only shows up when your Mac is short on memory.</li>
+<li><b>Fewer interruptions.</b> The question about a GitHub star waits 30 days after Not Now and appears three times at most.</li>
+</ul>
+]]></description>
+      <enclosure url="https://github.com/rafabittt/legroom/releases/download/v1.0.14/Legroom-1.0.14.dmg" length="5671927" type="application/octet-stream" sparkle:edSignature="wIBvyuH+/r5EXatCj9Rgd4FkWdDD069aJ/GAZR1CIEy5Je7mZa5L3PRaEEThsrV6T9knqUjWQusrpUGmLbLyBQ=="/>
+    </item>
+    <item>
       <title>Legroom 1.0.13</title>
       <pubDate>Tue, 15 Dec 2026 18:47:49 GMT</pubDate>
       <sparkle:version>24</sparkle:version>
