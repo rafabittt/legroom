@@ -34,9 +34,20 @@ enum TrashMover {
         return owner?.uint32Value == getuid()
     }
 
+    /// What may be handed to Finder. Finder follows a link and would move its target instead,
+    /// so links never go; the rest is checked again because time passed since the first check.
+    static func finderTargets(_ urls: [URL], home: String = NSHomeDirectory()) -> [URL] {
+        urls.compactMap { url in
+            guard TrashGuard.refusal(for: url, wasLink: false, home: home) == nil,
+                  let real = TrashGuard.realLocation(url.path) else { return nil }
+            return URL(fileURLWithPath: real)
+        }
+    }
+
     /// Asks Finder to move everything at once (a single password prompt).
     /// Returns when Finder finishes or the person cancels.
-    static func trashWithFinder(_ urls: [URL]) async {
+    static func trashWithFinder(_ requested: [URL]) async {
+        let urls = finderTargets(requested)
         guard !urls.isEmpty else { return }
         let script = """
         on run argv

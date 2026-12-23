@@ -39,9 +39,9 @@ enum StarPrompt {
         }
         let lastShown = defaults.object(forKey: lastShownKey) as? Date
         return StarPromptSchedule.isDue(firstSeen: firstSeen, lastShown: lastShown,
-                     timesShown: StarPromptSchedule.timesShown(saved: defaults.object(forKey: timesShownKey) as? Int,
-                                                                          firstSeen: firstSeen, lastShown: lastShown),
-                     now: now)
+                                        timesShown: StarPromptSchedule.timesShown(saved: defaults.object(forKey: timesShownKey) as? Int,
+                                                                                                  firstSeen: firstSeen, lastShown: lastShown),
+                                        now: now)
     }
 
     @MainActor

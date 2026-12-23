@@ -381,6 +381,16 @@
         }
       }
     },
+    "%@: it's a link in a folder that belongs to macOS, so Legroom leaves it alone.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: é um atalho numa pasta do macOS, então o Legroom não mexe nele."
+          }
+        }
+      }
+    },
     "%@: it changed since the scan. Scan again and check it.": {
       "localizations": {
         "pt-BR": {

@@ -433,7 +433,7 @@ enum SecurityCheck {
         } catch {
             guard TrashMover.isPermissionError(error) else { return false }
             await TrashMover.trashWithFinder([item.plist])
-            return !FileManager.default.fileExists(atPath: item.plist.path)
+            return !TrashGuard.exists(item.plist.path)
         }
     }
 }

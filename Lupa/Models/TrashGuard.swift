@@ -30,6 +30,8 @@ enum TrashGuard {
     static func refusal(for url: URL, wasLink: Bool? = nil, home: String = NSHomeDirectory()) -> Refusal? {
         let path = normalized(url.path)
         if isProtected(path, home: normalized(home)) { return .protected }
+        // a folder on the way may be a link: what counts is where the item really is
+        if let real = realLocation(path), isProtected(real, home: normalized(home)) || isProtected(real, home: resolved(home) ?? home) { return .protected }
         var st = stat()
         guard lstat(path, &st) == 0 else { return .missing }
         if wasLink == false, (st.st_mode & S_IFMT) == S_IFLNK { return .becameLink }
@@ -57,6 +59,30 @@ enum TrashGuard {
             parts.append(part)
         }
         return "/" + parts.joined(separator: "/")
+    }
+
+    /// Where the item itself is, with the links in the folders above it followed (the item's own link is not).
+    static func realLocation(_ path: String) -> String? {
+        let url = URL(fileURLWithPath: normalized(path))
+        guard url.path != "/", let parent = resolved(url.deletingLastPathComponent().path) else { return nil }
+        return normalized(parent + "/" + url.lastPathComponent)
+    }
+
+    static func isLink(_ path: String) -> Bool {
+        var st = stat()
+        return lstat(path, &st) == 0 && (st.st_mode & S_IFMT) == S_IFLNK
+    }
+
+    /// Unlike `fileExists`, also true for a link whose target is gone.
+    static func exists(_ path: String) -> Bool {
+        var st = stat()
+        return lstat(path, &st) == 0
+    }
+
+    private static func resolved(_ path: String) -> String? {
+        guard let real = realpath(path, nil) else { return nil }
+        defer { free(real) }
+        return String(cString: real)
     }
 
     private static func isVolumeRoot(_ path: String) -> Bool {

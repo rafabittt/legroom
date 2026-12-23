@@ -783,7 +783,9 @@ final class AppState {
         if !needsAdmin.isEmpty {
             await TrashMover.trashWithFinder(needsAdmin.map(\.url))
             for item in needsAdmin {
-                if FileManager.default.fileExists(atPath: item.url.path) {
+                if TrashGuard.isLink(item.url.path) {
+                    failures.append(String(localized: "\(item.label): it's a link in a folder that belongs to macOS, so Legroom leaves it alone."))
+                } else if TrashGuard.exists(item.url.path) {
                     failures.append(String(localized: "\(item.label): needs an administrator password, and the operation was canceled or not authorized."))
                 } else {
                     done(item)
