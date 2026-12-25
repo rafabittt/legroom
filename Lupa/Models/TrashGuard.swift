@@ -1,14 +1,45 @@
 import Foundation
 
+/// Which file or folder it is, whatever its name: the volume and the number the file system gave it.
+/// Another item that takes the same path has another number. Editing a file in place keeps it;
+/// programs that save by replacing the file give it a new one.
+struct FileIdentity: Equatable {
+    /// nil when unknown: macOS may number the volumes differently after a restart,
+    /// so a saved scan only keeps the inode.
+    var device: Int32?
+    var inode: UInt64
+
+    init(device: Int32?, inode: UInt64) {
+        self.device = device
+        self.inode = inode
+    }
+
+    init(_ st: stat) { self.init(device: st.st_dev, inode: UInt64(st.st_ino)) }
+
+    /// What is at `path` now (a link itself, not its target), or nil if nothing is.
+    init?(path: String) {
+        var st = stat()
+        guard lstat(path, &st) == 0 else { return nil }
+        self.init(st)
+    }
+
+    func isSameItem(as other: FileIdentity) -> Bool {
+        guard inode == other.inode else { return false }
+        guard let device, let theirs = other.device else { return true }
+        return device == theirs
+    }
+}
+
 /// The last check before anything goes to the Trash. Whatever screen asked for it,
 /// Legroom never moves the system, a volume, the home folder itself or the folders
 /// macOS keeps in it (Desktop, Documents, Library…), and it never acts on a path
-/// that changed since the scan (gone, or replaced by a link).
+/// that changed since the scan (gone, or replaced by a link or by another item).
 enum TrashGuard {
     enum Refusal: Equatable {
         case protected      // system area, volume root, home folder or one of its standard folders
         case missing        // no longer there
         case becameLink     // was a file or folder at scan time, is now a symbolic link
+        case replaced       // another file or folder took its place since it was read
     }
 
     /// Folders never moved, at any depth below them.
@@ -27,7 +58,8 @@ enum TrashGuard {
 
     /// Why `url` must not be moved, or nil if it may.
     /// `wasLink` is what the scan saw (nil when unknown): a path that turned into a link since then is refused.
-    static func refusal(for url: URL, wasLink: Bool? = nil, home: String = NSHomeDirectory()) -> Refusal? {
+    /// `identity` is the item that was read (nil when unknown): a different one at the same path is refused.
+    static func refusal(for url: URL, wasLink: Bool? = nil, identity: FileIdentity? = nil, home: String = NSHomeDirectory()) -> Refusal? {
         let path = normalized(url.path)
         if isProtected(path, home: normalized(home)) { return .protected }
         // a folder on the way may be a link: what counts is where the item really is
@@ -35,6 +67,7 @@ enum TrashGuard {
         var st = stat()
         guard lstat(path, &st) == 0 else { return .missing }
         if wasLink == false, (st.st_mode & S_IFMT) == S_IFLNK { return .becameLink }
+        if let identity, !identity.isSameItem(as: FileIdentity(st)) { return .replaced }
         if isVolumeRoot(path) { return .protected }
         return nil
     }

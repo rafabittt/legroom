@@ -49,6 +49,14 @@ final class FileNode: Identifiable, Hashable {
     let isDirectory: Bool
     let isHidden: Bool
     let isSymlink: Bool
+    // Kept as plain numbers (0: unknown) because a Map can have millions of nodes.
+    private var device: Int32 = 0
+    private var inode: UInt64 = 0
+    /// Which item the scan saw here, so that another one that takes its place isn't moved instead.
+    var identity: FileIdentity? {
+        get { inode == 0 ? nil : FileIdentity(device: device == 0 ? nil : device, inode: inode) }
+        set { device = newValue?.device ?? 0; inode = newValue?.inode ?? 0 }
+    }
     /// Bytes actually allocated on disk (st_blocks * 512). This is what Finder
     /// calls "on disk" and what really frees space when deleted.
     var allocatedSize: Int64

@@ -361,6 +361,8 @@ final class AppState {
                 let shown = trashNotice
                 try? await Task.sleep(for: .seconds(5))
                 if trashNotice == shown { trashNotice = nil }
+            } else if item.wasReplaced {
+                errorMessage = String(localized: "\(item.displayName): it changed since the scan. Scan again and check it.")
             } else {
                 errorMessage = String(localized: "Couldn't turn off “\(item.displayName)”.")
             }
@@ -648,6 +650,9 @@ final class AppState {
     struct UninstallPlan: Identifiable {
         let id = UUID()
         let apps: [FileNode]
+        /// The apps as they were when the review opened, by path. Not as the scan saw them: apps update
+        /// themselves by replacing the whole bundle, and the review looks at what is there now.
+        let identities: [String: FileIdentity]
         var leftovers: [Leftover] = []
         var selected: Set<String> = []
         var searching = true
@@ -662,7 +667,7 @@ final class AppState {
         guard !DebugLaunch.demo else { return }   // demo apps aren't real; nothing is looked up or quit
         let urls = apps.map(\.url)
         let ids = Set(urls.compactMap { Bundle(url: $0)?.bundleIdentifier })
-        var plan = UninstallPlan(apps: apps)
+        var plan = UninstallPlan(apps: apps, identities: urls.reduce(into: [:]) { $0[$1.path] = FileIdentity(path: $1.path) })
         plan.running = NSWorkspace.shared.runningApplications.filter { app in
             app.bundleIdentifier.map(ids.contains) ?? false || urls.contains { app.bundleURL?.path == $0.path }
         }
@@ -693,9 +698,16 @@ final class AppState {
             }
             if !plan.running.isEmpty { try? await Task.sleep(for: .milliseconds(400)) }
 
-            for l in plan.leftovers where plan.selected.contains(l.id) && TrashGuard.refusal(for: l.url) == nil { AppLeftovers.unloadIfLaunchAgent(l.url) }
-            let items = plan.apps.map { TrashItem(url: $0.url, bytes: $0.allocatedSize, node: $0, label: $0.name) }
-                + plan.leftovers.filter { plan.selected.contains($0.id) }.map { TrashItem(url: $0.url, bytes: $0.bytes, node: nil, label: $0.displayPath) }
+            // an app may install an update as it quits: then nothing goes, not even its leftovers
+            if let app = plan.apps.first(where: { TrashGuard.refusal(for: $0.url, identity: plan.identities[$0.url.path]) == .replaced }) {
+                Trail.note("uninstall: stopped, the app was replaced")
+                errorMessage = String(localized: "Couldn't move to the Trash:") + "\n" + String(localized: "\(app.name): it changed since the scan. Scan again and check it.")
+                return
+            }
+
+            for l in plan.leftovers where plan.selected.contains(l.id) && TrashGuard.refusal(for: l.url, identity: l.identity) == nil { AppLeftovers.unloadIfLaunchAgent(l.url) }
+            let items = plan.apps.map { TrashItem(url: $0.url, bytes: $0.allocatedSize, node: $0, label: $0.name, identity: plan.identities[$0.url.path]) }
+                + plan.leftovers.filter { plan.selected.contains($0.id) }.map { TrashItem(url: $0.url, bytes: $0.bytes, node: nil, label: $0.displayPath, identity: $0.identity) }
             await trash(items)
         }
     }
@@ -707,11 +719,11 @@ final class AppState {
         pendingTrash = []
         guard !nodes.isEmpty else { return }
         Task { @MainActor in
-            await trash(nodes.map { TrashItem(url: $0.url, bytes: $0.allocatedSize, node: $0, label: $0.name) })
+            await trash(nodes.map { TrashItem(url: $0.url, bytes: $0.allocatedSize, node: $0, label: $0.name, identity: $0.identity) })
         }
     }
 
-    struct TrashItem { let url: URL; let bytes: Int64; let node: FileNode?; let label: String }
+    struct TrashItem { let url: URL; let bytes: Int64; let node: FileNode?; let label: String; let identity: FileIdentity? }
 
     /// What macOS kept in place for lack of App Management, plus any other failure of the same run
     /// (shown together, since only one alert can be on screen).
@@ -759,7 +771,7 @@ final class AppState {
         }
 
         for item in items {
-            if let refusal = TrashGuard.refusal(for: item.url, wasLink: item.node?.isSymlink) {
+            if let refusal = TrashGuard.refusal(for: item.url, wasLink: item.node?.isSymlink, identity: item.identity) {
                 Trail.note("refused to move an item: \(refusal)")
                 failures.append(refusal == .protected
                     ? String(localized: "\(item.label): this folder belongs to macOS or holds your files, so Legroom never moves it.")
@@ -781,10 +793,12 @@ final class AppState {
             }
         }
         if !needsAdmin.isEmpty {
-            await TrashMover.trashWithFinder(needsAdmin.map(\.url))
+            await TrashMover.trashWithFinder(needsAdmin.map(\.url), identities: needsAdmin.reduce(into: [:]) { $0[$1.url] = $1.identity })
             for item in needsAdmin {
                 if TrashGuard.isLink(item.url.path) {
                     failures.append(String(localized: "\(item.label): it's a link in a folder that belongs to macOS, so Legroom leaves it alone."))
+                } else if TrashGuard.refusal(for: item.url, identity: item.identity) == .replaced {
+                    failures.append(String(localized: "\(item.label): it changed since the scan. Scan again and check it."))
                 } else if TrashGuard.exists(item.url.path) {
                     failures.append(String(localized: "\(item.label): needs an administrator password, and the operation was canceled or not authorized."))
                 } else {
