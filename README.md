@@ -11,8 +11,8 @@
 
 <p align="center">
   <a href="../../releases/latest"><b>Download the latest release</b></a> ·
-  <a href="https://rafabittt.github.io/legroom/">Website</a> ·
-  <a href="https://rafabittt.github.io/legroom/pt/">Em português</a> ·
+  <a href="https://rafabitt.com.br/legroom/">Website</a> ·
+  <a href="https://rafabitt.com.br/legroom/pt/">Em português</a> ·
   macOS 14 Sonoma or later · Apple silicon and Intel · English and Brazilian Portuguese
 </p>
 
@@ -40,7 +40,7 @@ Most Mac "cleaners" are subscriptions wrapped in scare tactics: red warnings, a 
 
 Looking for a free alternative to CleanMyMac? Legroom brings a disk map, safe cleanup, complete app uninstall, duplicates and large-file finding together in one free, open-source app — no subscription, no account, no telemetry. CleanMyMac is a paid app from MacPaw sold with subscription plans ([MacPaw store](https://macpaw.com/store/cleanmymac), checked December 2026). Legroom focuses on disk space; it is not an antivirus.
 
-Em português: o Legroom é um **limpador de Mac grátis e open source, uma alternativa gratuita ao CleanMyMac**, para liberar espaço no Mac, limpar caches e desinstalar apps por completo, com o app e o [site](https://rafabittt.github.io/legroom/pt/) em português do Brasil.
+Em português: o Legroom é um **limpador de Mac grátis e open source, uma alternativa gratuita ao CleanMyMac**, para liberar espaço no Mac, limpar caches e desinstalar apps por completo, com o app e o [site](https://rafabitt.com.br/legroom/pt/) em português do Brasil.
 
 ### How it compares
 
@@ -140,7 +140,7 @@ Issues and pull requests are welcome. A few principles the app sticks to, so PRs
 
 ## More free apps
 
-Legroom is one of the free, open-source Mac apps at [rafabittt.github.io](https://rafabittt.github.io/).
+Legroom is one of the free, open-source Mac apps at [rafabitt.com.br](https://rafabitt.com.br/).
 
 ## License
 
