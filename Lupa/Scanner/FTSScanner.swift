@@ -241,6 +241,7 @@ struct FTSScanner {
                                     allocatedSize: allocated, logicalSize: logical, fileCount: 1,
                                     modified: date(s.st_mtimespec), accessed: date(s.st_atimespec),
                                     parent: parent)
+                node.identity = FileIdentity(s)
                 parent.children.append(node)
                 parent.allocatedSize += allocated
                 parent.logicalSize += logical
@@ -262,6 +263,7 @@ struct FTSScanner {
     }
 
     private func apply(stat st: UnsafeMutablePointer<stat>, to node: FileNode) {
+        node.identity = FileIdentity(st.pointee)
         node.modified = date(st.pointee.st_mtimespec)
         node.accessed = date(st.pointee.st_atimespec)
     }

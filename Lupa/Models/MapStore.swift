@@ -53,7 +53,9 @@ enum MapStore {
     static func markSaving() { savingLock.withLock { savingCount += 1 } }
     static func doneSaving() { savingLock.withLock { savingCount -= 1 } }
 
-    private static let magic: [UInt8] = Array("LGMAP1".utf8)
+    private static let magic: [UInt8] = Array("LGMAP2".utf8)
+    /// Saved before the inode was kept. Still opens; its items just can't be told apart from a replacement.
+    private static let oldMagic: [UInt8] = Array("LGMAP1".utf8)
 
     static var directory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -130,7 +132,7 @@ enum MapStore {
         let raw = try (packed as NSData).decompressed(using: .lzfse) as Data
         return try raw.withUnsafeBytes { (p: UnsafeRawBufferPointer) -> FileNode in
             var r = Reader(p: p)
-            guard r.bytes(magic.count) == magic else { throw CocoaError(.fileReadCorruptFile) }
+            guard [magic, oldMagic].contains(r.bytes(magic.count)) else { throw CocoaError(.fileReadCorruptFile) }
             let root = try r.node(parent: nil)
             // what went to the Trash after the scan
             remove(removed, from: root)
@@ -147,11 +149,11 @@ enum MapStore {
     // MARK: Format
     //
     // Pre-order. Each node: flags (1 byte), name (varint + UTF-8), allocated and logical
-    // (varint), dates in seconds (zigzag, if present) and, for folders, the file count
-    // and child count (varint), followed by the children.
+    // (varint), dates in seconds (zigzag, if present), the inode (varint, if known) and, for
+    // folders, the file count and child count (varint), followed by the children.
 
     private struct Flags {
-        static let dir: UInt8 = 1, hidden: UInt8 = 2, symlink: UInt8 = 4, denied: UInt8 = 8, mod: UInt8 = 16, acc: UInt8 = 32
+        static let dir: UInt8 = 1, hidden: UInt8 = 2, symlink: UInt8 = 4, denied: UInt8 = 8, mod: UInt8 = 16, acc: UInt8 = 32, inode: UInt8 = 64
     }
 
     private struct Writer {
@@ -177,6 +179,8 @@ enum MapStore {
             if n.accessDenied { f |= Flags.denied }
             if n.modified != nil { f |= Flags.mod }
             if n.accessed != nil { f |= Flags.acc }
+            let inode = n.identity?.inode
+            if inode != nil { f |= Flags.inode }
             buf.append(f)
             let name = Array(n.name.utf8)
             varint(UInt64(name.count))
@@ -185,6 +189,7 @@ enum MapStore {
             size(n.logicalSize)
             if let m = n.modified { signed(Int64(m.timeIntervalSince1970.rounded())) }
             if let a = n.accessed { signed(Int64(a.timeIntervalSince1970.rounded())) }
+            if let inode { varint(inode) }
             if n.isDirectory {
                 size(Int64(n.fileCount))
                 let kids = n.children
@@ -240,11 +245,13 @@ enum MapStore {
             let logical = try int()
             let mod = f & Flags.mod != 0 ? Date(timeIntervalSince1970: TimeInterval(try signed())) : nil
             let acc = f & Flags.acc != 0 ? Date(timeIntervalSince1970: TimeInterval(try signed())) : nil
+            let inode = f & Flags.inode != 0 ? try varint() : nil
             let dir = f & Flags.dir != 0
             let n = FileNode(name: name, isDirectory: dir, isHidden: f & Flags.hidden != 0, isSymlink: f & Flags.symlink != 0,
                              allocatedSize: allocated, logicalSize: logical, fileCount: dir ? 0 : 1,
                              modified: mod, accessed: acc, parent: parent)
             n.accessDenied = f & Flags.denied != 0
+            n.identity = inode.map { FileIdentity(device: nil, inode: $0) }
             if dir {
                 n.fileCount = Int(clamping: try int())
                 let k = try count()

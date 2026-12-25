@@ -21,6 +21,10 @@ struct Leftover: Identifiable, Hashable {
             case .installer: return String(localized: "Downloaded installer")
             }
         }
+
+        /// The app itself recreates these, often while it quits for the uninstall (macOS saves a
+        /// preferences file by replacing it), so a new one with the same name is still the same leftover.
+        var isRecreatedByTheApp: Bool { [.caches, .prefs, .logs].contains(self) }
     }
     let url: URL
     let kind: Kind
@@ -28,6 +32,8 @@ struct Leftover: Identifiable, Hashable {
     /// Comes checked in the review. Hidden folders with the app's exact name (~/.claude)
     /// often belong to a terminal tool with the same name: they come unchecked.
     var suggested = true
+    /// The item that was found, to check it's still the one there when it goes to the Trash.
+    var identity: FileIdentity?
     var id: String { url.path }
     var displayPath: String { (url.path as NSString).abbreviatingWithTildeInPath }
 }
@@ -232,7 +238,9 @@ enum AppLeftovers {
                 let path = (dir as NSString).appendingPathComponent(e)
                 guard !appPaths.contains(path), seen.insert(path).inserted else { continue }
                 let url = URL(fileURLWithPath: path)
+                let identity = kind.isRecreatedByTheApp ? nil : FileIdentity(path: path)   // before measuring, which takes a while
                 var item = Leftover(url: url, kind: kind, bytes: allocatedSize(url))
+                item.identity = identity
                 let h = NSHomeDirectory()
                 let homeArea = [h, h + "/.config", h + "/.local/share", h + "/.cache"].contains(dir)
                 if homeArea && !matchesID(e, ident.ids) && ident.names.contains(stem(e)) { item.suggested = false }

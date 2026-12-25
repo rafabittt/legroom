@@ -159,7 +159,12 @@ struct StartupItem: Identifiable {
     /// The app this belongs to, when the program lives inside one.
     let ownerApp: URL?
     let added: Date?
+    /// The plist that was read, to check it's still the one there when it goes to the Trash.
+    let identity: FileIdentity?
     var id: String { plist.path }
+
+    /// Another plist took this one's place since the check-up.
+    var wasReplaced: Bool { TrashGuard.refusal(for: plist, identity: identity) == .replaced }
 
     /// Friendlier name: the owning app, else the label.
     var displayName: String {
@@ -285,6 +290,7 @@ enum SecurityCheck {
                                                     "python", "python3", "perl", "ruby", "node", "osascript", "env", "php", "deno", "bun"]
 
     static func inspect(plist url: URL, domain: StartupItem.Domain) -> StartupItem? {
+        let identity = FileIdentity(path: url.path)   // before reading it
         guard let dict = NSDictionary(contentsOf: url) as? [String: Any] else { return nil }
         let label = dict["Label"] as? String ?? url.deletingPathExtension().lastPathComponent
         var args = dict["ProgramArguments"] as? [String] ?? []
@@ -313,11 +319,11 @@ enum SecurityCheck {
         // nothing to run, or it points to something that's gone: a leftover
         if let t = target, !t.isEmpty, !FileManager.default.fileExists(atPath: t) {
             return StartupItem(plist: url, label: label, domain: domain, program: t, arguments: args,
-                               verdict: .leftover, notes: [], ownerApp: owningApp(of: t), added: added)
+                               verdict: .leftover, notes: [], ownerApp: owningApp(of: t), added: added, identity: identity)
         }
         if program == nil {
             return StartupItem(plist: url, label: label, domain: domain, program: nil, arguments: args,
-                               verdict: .leftover, notes: [], ownerApp: nil, added: added)
+                               verdict: .leftover, notes: [], ownerApp: nil, added: added, identity: identity)
         }
 
         // where it lives
@@ -360,7 +366,7 @@ enum SecurityCheck {
             if case .review(var r) = verdict { r.append(.recent(days: max(1, d))); verdict = .review(r) } else { notes.append(.recent(days: max(1, d))) }
         }
         return StartupItem(plist: url, label: label, domain: domain, program: target ?? program, arguments: args,
-                           verdict: verdict, notes: notes, ownerApp: target.flatMap(owningApp(of:)), added: added)
+                           verdict: verdict, notes: notes, ownerApp: target.flatMap(owningApp(of:)), added: added, identity: identity)
     }
 
     /// The .app that contains a path (…/Foo.app/Contents/MacOS/foo → …/Foo.app).
@@ -423,7 +429,7 @@ enum SecurityCheck {
     /// (reversible: put it back and log in again). System items need Finder
     /// (administrator password) and stop at the next restart.
     @MainActor static func turnOff(_ item: StartupItem) async -> Bool {
-        guard item.plist.pathExtension == "plist", TrashGuard.refusal(for: item.plist) == nil else { return false }
+        guard item.plist.pathExtension == "plist", TrashGuard.refusal(for: item.plist, identity: item.identity) == nil else { return false }
         if item.domain == .user {
             _ = shell("/bin/launchctl", ["bootout", "gui/\(getuid())", item.plist.path])
         }
@@ -432,7 +438,7 @@ enum SecurityCheck {
             return true
         } catch {
             guard TrashMover.isPermissionError(error) else { return false }
-            await TrashMover.trashWithFinder([item.plist])
+            await TrashMover.trashWithFinder([item.plist], identities: item.identity.map { [item.plist: $0] } ?? [:])
             return !TrashGuard.exists(item.plist.path)
         }
     }

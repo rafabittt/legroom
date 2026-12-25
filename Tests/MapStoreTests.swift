@@ -28,6 +28,26 @@ struct MapStoreTests {
         #expect(root.node(atPath: "/Users/someone/Downloads/ação.txt")?.logicalSize == 8000)
     }
 
+    @Test func remembersWhichFileItWas() throws {
+        let original = tree()
+        let path = "/Users/someone/Downloads/a.dmg"
+        original.node(atPath: path)?.identity = FileIdentity(device: 5, inode: .max)
+        let root = try MapStore.decode(MapStore.encode(original).data)
+        // the volume's number may change after a restart, so it isn't kept
+        #expect(root.node(atPath: path)?.identity == FileIdentity(device: nil, inode: .max))
+        #expect(root.node(atPath: "/Users/someone/Downloads/ação.txt")?.identity == nil)
+        #expect(root.node(atPath: "/Users/someone/Downloads/ação.txt")?.logicalSize == 8000)
+    }
+
+    @Test func aMapSavedByAnEarlierVersionStillOpens() throws {
+        // with no inodes the content is the same as before; only the header differs
+        var raw = try (MapStore.encode(tree()).data as NSData).decompressed(using: .lzfse) as Data
+        raw.replaceSubrange(0..<6, with: Data("LGMAP1".utf8))
+        let root = try MapStore.decode((raw as NSData).compressed(using: .lzfse) as Data)
+        #expect(root.fileCount == 2)
+        #expect(root.node(atPath: "/Users/someone/Downloads/a.dmg")?.identity == nil)
+    }
+
     @Test func whatWentToTheTrashStaysOut() throws {
         let root = try MapStore.decode(MapStore.encode(tree()).data, removed: ["/Users/someone/Downloads/a.dmg"])
         #expect(root.node(atPath: "/Users/someone/Downloads/a.dmg") == nil)
