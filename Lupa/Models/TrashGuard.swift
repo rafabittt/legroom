@@ -3,7 +3,7 @@ import Foundation
 /// Which file or folder it is, whatever its name: the volume and the number the file system gave it.
 /// Another item that takes the same path has another number. Editing a file in place keeps it;
 /// programs that save by replacing the file give it a new one.
-struct FileIdentity: Equatable {
+struct FileIdentity: Hashable {
     /// nil when unknown: macOS may number the volumes differently after a restart,
     /// so a saved scan only keeps the inode.
     var device: Int32?
