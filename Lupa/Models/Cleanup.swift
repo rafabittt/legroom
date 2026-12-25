@@ -87,10 +87,13 @@ extension Array where Element == FileNode {
     /// Applies every rule to the scanned roots. Rules whose folders aren't in the
     /// scan (or are empty) are left out. `home` replaces "~" in the rules; `running`
     /// (bundle IDs of open apps) is read from the system when nil.
+    /// Each folder is listed once: one a rule names (`self`) stays with that rule and leaves
+    /// the lists of folder contents (`children`), and one inside a listed folder goes with it.
+    /// Leaving a list doesn't uncheck it: it's suggested if any safe rule it matches suggests it.
     func cleanupGroups(rules: [CleanupRule] = CleanupRule.all, home: String = NSHomeDirectory(),
                        running: Set<String>? = nil, now: Date = Date()) -> [CleanupGroup] {
-        var out: [CleanupGroup] = []
         let running = running ?? Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        var found: [(rule: CleanupRule, locations: [FileNode], items: [FileNode])] = []
         for rule in rules {
             let locations = rule.expandedPaths(home: home).compactMap { locate($0) }.filter { $0.isDirectory }
             guard !locations.isEmpty else { continue }
@@ -100,9 +103,25 @@ extension Array where Element == FileNode {
             case .self: items = locations.filter { $0.allocatedSize > 0 }
             case .info: items = []
             }
+            found.append((rule, locations, items))
+        }
+
+        let named = Set(found.filter { $0.rule.mode == .self }.flatMap(\.items))
+        let listed = Set(found.flatMap(\.items))
+        var suggested: [UUID: Int] = [:]
+        for (rule, _, items) in found {
+            suggested.merge(Self.suggest(items, rule: rule, running: running, now: now)) { a, _ in a }
+        }
+        var out: [CleanupGroup] = []
+        for (rule, locations, candidates) in found {
+            var items = candidates.filter { item in
+                if rule.mode == .children, named.contains(item) { return false }
+                return !item.ancestors.contains(where: listed.contains)
+            }
             items.sort { $0.allocatedSize > $1.allocatedSize }
+            let ids = Set(items.map(\.id))
             let group = CleanupGroup(rule: rule, locations: locations, items: items,
-                                     suggested: Self.suggest(items, rule: rule, running: running, now: now))
+                                     suggested: rule.safety == .safe ? suggested.filter { ids.contains($0.key) } : [:])
             if group.total > 0 { out.append(group) }
         }
         return out
