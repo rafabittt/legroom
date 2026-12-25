@@ -35,19 +35,19 @@ MINI_TREE = [
 
 EN = dict(
     lang="en", path="", other="pt/", other_label="Português", other_hreflang="pt-BR",
-    title="Legroom — free, open-source Mac cleaner (CleanMyMac alternative)",
+    title="Legroom — free Mac cleaner, CleanMyMac alternative",
     og_locale="en_US", og_locale_alt="pt_BR",
     tm="CleanMyMac is a trademark of MacPaw. Legroom is an independent project, not affiliated with MacPaw.",
     shot_prefix="Legroom screenshot:",
-    desc="Free up Mac disk space: see what fills your drive, clean caches safely and fully uninstall apps. Free, open source, no subscription. Files go to the Trash.",
+    desc="Free, open-source Mac cleaner. See what's taking up space, clear caches safely and uninstall apps completely. No subscription. Files go to the Trash.",
     skip="Skip to content",
     nav=[("#tour", "The app"), ("#features", "Features"), ("#principles", "Before you install"), ("#questions", "Questions")],
     star="Star", download="Download",
-    eyebrow="Free, open-source Mac cleaner · macOS 14 or later",
+    eyebrow="Free, open-source Mac cleaner",
     h1='Give your Mac some <em>legroom</em>.',
-    lead="Free up disk space: see what's filling your Mac, clean what it recreates on its own, and uninstall apps completely. Everything goes to the Trash.",
+    lead="Legroom is a free app that shows what's taking up space on your Mac, clears caches safely and uninstalls apps completely. Everything goes to the Trash.",
     cta="Download for Mac", cta2="View on GitHub",
-    meta='Version <span data-version>{v}</span> · <span data-size>{s}</span> · Apple silicon &amp; Intel · Signed &amp; notarized · by <a href="https://github.com/rafabittt">rafabittt</a>',
+    meta='Version <span data-version>{v}</span> · <span data-size>{s}</span> · macOS 14 or later · Apple silicon &amp; Intel · Signed &amp; notarized · by <a href="https://github.com/rafabittt">rafabittt</a>',
     og_alt="Legroom: Give your Mac some legroom. Free and open source, macOS 14 or later, with a preview of the disk and space freed cards",
     shot_alt="Legroom's Overview: disk health, memory, CPU with temperature, network and space freed so far",
     trust=["Signed and notarized", "Everything goes to the Trash", "No telemetry, no account", "MIT licensed"],
@@ -77,9 +77,13 @@ EN = dict(
            ("Nothing phones home", "No account, no analytics. It goes online only for the speed test, when you click it, and for update checks, which you control."),
            ("Sizes you can trust", "It counts the space files really take on disk, like <code>du</code>. The cleanup rules are open for anyone to read.")],
     faq_h="Questions",
-    faq=[("Is Legroom a free alternative to CleanMyMac?", "Yes, if what you need is disk space: a disk map, safe cleanup of caches and leftovers, complete app uninstall, duplicates and large files. Legroom is free and open source (MIT), with no subscription. CleanMyMac is a paid app sold by MacPaw with subscription plans (see MacPaw's store, checked December 2026). Legroom is not affiliated with MacPaw.", ("MacPaw store", "https://macpaw.com/store/cleanmymac")),
+    faq=[("Is Legroom a free alternative to CleanMyMac?", "Yes, if what you need is disk space: a disk map, safe cleanup of caches and leftovers, complete app uninstall, duplicates and large files. Legroom is free and open source (MIT), with no subscription. CleanMyMac is a paid app from MacPaw, sold as a subscription or a one-time purchase (see MacPaw's store, checked December 2026). Legroom is not affiliated with MacPaw.", ("MacPaw store", "https://macpaw.com/store/cleanmymac")),
+         ("What's taking up space on my Mac?", "System Settings › General › Storage shows the total for each category. To see the folders and files behind those numbers, scan the disk with Legroom: the Map shows everything it can read as blocks and as a list, largest first.", ("How to check storage, from Apple", "https://support.apple.com/en-us/102624")),
+         ("Can it clear System Data?", "Part of it. System Data is where macOS counts files that don't fit any other category. Legroom shows the caches, logs and developer leftovers in your user folder, says what each one is and lets you choose what goes to the Trash. It never moves macOS's own files, and it doesn't handle Time Machine snapshots."),
+         ("How do I uninstall an app completely on a Mac?", "Dragging an app to the Trash removes the app itself, but its caches, preferences and support files can stay behind. In Legroom, open Apps, choose the app and click Uninstall: it lists the app and the leftovers it found, and you review them before they go to the Trash."),
          ("Is it really free?", "Yes. No trial, no subscription, no in-app purchases. The code is on GitHub under the MIT license."),
          ("Is it safe?", "Legroom never deletes anything permanently: everything goes to the Trash, where you can put it back. You see the full list before anything moves."),
+         ("Will it make my Mac faster?", "That's not what it promises. Legroom frees disk space and shows how your disk, memory and processor are doing. It has no speed booster and no scary warnings."),
          ("Why does it ask for Full Disk Access?", "macOS hides some folders (Mail, Messages, some app containers) from every app. With Full Disk Access the scan is complete. On macOS 27.3 or later you can allow only some folders: Legroom measures what it can open and marks the rest as No Access."),
          ("Why isn't it on the Mac App Store?", "The App Store requires the sandbox, which makes a full disk scan, the process list and complete uninstalls impossible.")],
     o_h="Free, and the code is open", o_p="MIT-licensed. Read it, report a problem or help build it.",
@@ -93,15 +97,15 @@ PT = dict(
     og_locale="pt_BR", og_locale_alt="en_US",
     tm="CleanMyMac é marca da MacPaw. O Legroom é um projeto independente, sem relação com a MacPaw.",
     shot_prefix="Tela do Legroom:",
-    desc="Libere espaço no Mac: veja o que ocupa o disco, limpe caches com segurança e desinstale apps por completo. Grátis, open source, sem assinatura.",
+    desc="Limpador de Mac grátis e open source. Veja o que ocupa espaço, limpe caches com segurança e desinstale apps por completo. Sem assinatura.",
     skip="Pular para o conteúdo",
     nav=[("#tour", "O app"), ("#features", "Recursos"), ("#principles", "Antes de instalar"), ("#questions", "Perguntas")],
     star="Star", download="Baixar",
-    eyebrow="Limpador de Mac grátis e open source · macOS 14 ou superior",
+    eyebrow="Limpador de Mac grátis e open source",
     h1='Seu Mac com <em>folga</em> de novo.',
-    lead="Libere espaço no Mac: veja o que ocupa o disco, limpe o que o sistema recria sozinho e desinstale apps por completo. Tudo vai para o Lixo.",
+    lead="O Legroom é um app grátis que mostra o que ocupa espaço no Mac, limpa caches com segurança e desinstala apps por completo. Tudo vai para o Lixo.",
     cta="Baixar para Mac", cta2="Ver no GitHub",
-    meta='Versão <span data-version>{v}</span> · <span data-size>{s}</span> · Apple silicon e Intel · Assinado e notarizado · by <a href="https://github.com/rafabittt">rafabittt</a>',
+    meta='Versão <span data-version>{v}</span> · <span data-size>{s}</span> · macOS 14 ou mais recente · Apple silicon e Intel · Assinado e notarizado · by <a href="https://github.com/rafabittt">rafabittt</a>',
     og_alt="Legroom: Give your Mac some legroom. Grátis e open source, macOS 14 ou mais recente, com uma prévia dos cartões de disco e de espaço liberado",
     shot_alt="Resumo do Legroom: saúde do disco, memória, processador com temperatura, rede e espaço já liberado",
     trust=["Assinado e notarizado", "Tudo vai para o Lixo", "Sem telemetria, sem conta", "Licença MIT"],
@@ -131,9 +135,13 @@ PT = dict(
            ("Nada sai do seu Mac", "Sem conta, sem análise de uso. Só se conecta para o teste de velocidade, quando você clica, e para procurar atualizações, do jeito que você escolher."),
            ("Tamanhos de verdade", "Ele conta o espaço que os arquivos ocupam mesmo no disco, como o <code>du</code>. As regras de limpeza são abertas para qualquer pessoa ler.")],
     faq_h="Perguntas",
-    faq=[("O Legroom é uma alternativa gratuita ao CleanMyMac?", "Sim, se o que você precisa é de espaço em disco: mapa do disco, limpeza segura de caches e restos, desinstalação completa de apps, duplicados e arquivos grandes. O Legroom é grátis e open source (MIT), sem assinatura. O CleanMyMac é um app pago da MacPaw, vendido em planos de assinatura (veja a loja da MacPaw, conferido em dezembro de 2026). O Legroom não tem relação com a MacPaw.", ("Loja da MacPaw", "https://macpaw.com/store/cleanmymac")),
+    faq=[("O Legroom é uma alternativa gratuita ao CleanMyMac?", "Sim, se o que você precisa é de espaço em disco: mapa do disco, limpeza segura de caches e restos, desinstalação completa de apps, duplicados e arquivos grandes. O Legroom é grátis e open source (MIT), sem assinatura. O CleanMyMac é um app pago da MacPaw, vendido por assinatura ou em compra única (veja a loja da MacPaw, conferido em dezembro de 2026). O Legroom não tem relação com a MacPaw.", ("Loja da MacPaw", "https://macpaw.com/store/cleanmymac")),
+         ("O que está ocupando espaço no meu Mac?", "Em Ajustes do Sistema › Geral › Armazenamento você vê o total de cada categoria. Para ver as pastas e os arquivos por trás desses números, leia o disco com o Legroom: o Mapa mostra tudo o que ele consegue ler, em blocos e em lista, do maior para o menor.", ("Como ver o armazenamento, pela Apple", "https://support.apple.com/pt-br/102624")),
+         ("Ele limpa os Dados do Sistema?", "Uma parte. Dados do Sistema é onde o macOS conta os arquivos que não cabem em nenhuma outra categoria. O Legroom mostra os caches, logs e restos de ferramentas da sua pasta de usuário, explica o que é cada um e deixa você escolher o que vai para o Lixo. Ele nunca move arquivos do próprio macOS e não cuida dos snapshots do Time Machine."),
+         ("Como desinstalar um app por completo no Mac?", "Arrastar o app para o Lixo remove o app, mas caches, preferências e dados de suporte podem ficar para trás. No Legroom, abra Apps, escolha o app e clique em Desinstalar: ele lista o app e as sobras que encontrou, e você revisa antes de tudo ir para o Lixo."),
          ("É grátis mesmo?", "Sim. Sem teste, sem assinatura, sem compras dentro do app. O código está no GitHub, com licença MIT."),
          ("É seguro?", "O Legroom nunca apaga nada de vez: tudo vai para o Lixo, de onde você pode devolver. Você vê a lista completa antes de qualquer coisa sair do lugar."),
+         ("Ele deixa o Mac mais rápido?", "Essa não é a promessa. O Legroom libera espaço em disco e mostra como estão o disco, a memória e o processador. Ele não tem acelerador nem avisos alarmistas."),
          ("Por que pede Acesso Total ao Disco?", "O macOS esconde algumas pastas (Mail, Mensagens, contêineres de apps) de todos os apps. Com o acesso, a leitura fica completa. No macOS 27.3 ou mais recente dá para liberar só algumas pastas: o Legroom mede o que consegue abrir e marca o resto como Sem permissão."),
          ("Por que não está na Mac App Store?", "A App Store exige sandbox, o que impede ler o disco inteiro, listar processos e desinstalar apps por completo.")],
     o_h="Grátis, com o código aberto", o_p="Licença MIT. Leia, avise de um problema ou ajude a construir.",
@@ -169,13 +177,15 @@ def page(t):
         return f"<details><summary>{e(q)}</summary><p>{e(a)}{link}</p></details>"
     faq = "".join(faq_item(*x) for x in t["faq"])
     foot = "".join(f'<a href="{u}">{e(l)}</a>' for l, u in t["foot_links"])
+    # No rating or review here: only add one if it's real and shown on the page.
     ld = json.dumps({"@context": "https://schema.org", "@graph": [{
-        "@type": "SoftwareApplication", "name": "Legroom", "softwareVersion": VERSION, "isAccessibleForFree": True,
+        "@type": "SoftwareApplication", "@id": SITE + "#app", "name": "Legroom", "softwareVersion": VERSION, "isAccessibleForFree": True,
         "operatingSystem": "macOS 14 or later", "applicationCategory": "UtilitiesApplication",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "description": t["desc"], "url": canonical, "downloadUrl": LATEST,
-        "license": "https://opensource.org/licenses/MIT", "codeRepository": REPO, "inLanguage": t["lang"],
-        "image": SITE + "assets/og.png", "author": {"@type": "Person", "name": "Rafael Bittencourt", "alternateName": "rafabittt", "url": "https://github.com/rafabittt"},
+        "fileSize": SIZE.replace(" ", ""), "featureList": [t["map_h"], t["cl_h"], t["un_h"]] + [f"{a}: {b}" for a, b in t["more"]],
+        "license": "https://opensource.org/licenses/MIT", "sameAs": REPO, "inLanguage": ["en", "pt-BR"],
+        "image": SITE + "assets/og.png", "screenshot": [f"{SITE}assets/{k}-{lang_img}.webp" for k in ("overview", "map", "cleanup")], "author": {"@type": "Person", "name": "Rafael Bittencourt", "alternateName": "rafabittt", "url": "https://github.com/rafabittt"},
     }, {
         "@type": "FAQPage", "inLanguage": t["lang"],
         "mainEntity": [{"@type": "Question", "name": x[0], "acceptedAnswer": {"@type": "Answer", "text": x[1]}} for x in t["faq"]],
@@ -187,6 +197,7 @@ def page(t):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(t['title'])}</title>
 <meta name="description" content="{e(t['desc'])}">
+<meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="{canonical}">
 <link rel="alternate" hreflang="{t['lang']}" href="{canonical}">
 <link rel="alternate" hreflang="{t['other_hreflang']}" href="{other_url}">
@@ -226,8 +237,7 @@ def page(t):
 <section class="hero" aria-labelledby="h1">
   <div class="tree" aria-hidden="true"></div>
   <div class="wrap hero-in">
-    <span class="eyebrow"><span class="dot"></span>{e(t['eyebrow'])}</span>
-    <h1 id="h1">{t['h1']}</h1>
+    <h1 id="h1"><span class="eyebrow"><span class="dot"></span>{e(t['eyebrow'])}</span> <span class="slogan">{t['h1']}</span></h1>
     <p class="lead">{e(t['lead'])}</p>
     <div class="ctas">
       <a class="btn btn-primary" href="{LATEST}" data-dl>{APPLE}{e(t['cta'])}</a>
