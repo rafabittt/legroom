@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Distribution build of Legroom outside the App Store:
-#   archive (Release, Developer ID, Hardened Runtime) → export → DMG → notarization → staple.
+#   archive (Release, Developer ID, Hardened Runtime) → export → strip unused XPC → DMG → notarization → staple.
 #
 # One-time prerequisites:
 #   1. A "Developer ID Application" certificate (Xcode › Settings › Accounts › Manage Certificates › + ).
@@ -47,6 +47,9 @@ echo "▸ export (Developer ID)"
 xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$EXPORT" \
   -exportOptionsPlist tools/ExportOptions.plist -quiet
 APP="$EXPORT/Legroom.app"
+
+echo "▸ removing Sparkle's unused XPC services"
+tools/strip-sparkle-xpc.sh "$APP" "Developer ID Application"
 
 echo "▸ verifying signature"
 codesign --verify --deep --strict --verbose=2 "$APP"
