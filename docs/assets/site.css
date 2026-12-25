@@ -96,8 +96,10 @@ html { overflow-x: clip; }
   border: 1px solid var(--line2); background: rgba(255,255,255,.03); padding: 7px 14px; border-radius: 999px;
 }
 .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-.hero h1 {
-  font-size: clamp(44px, 8vw, 92px); line-height: .98; letter-spacing: -.045em; font-weight: 700; margin: 22px auto 0; max-width: 12ch;
+.hero h1 { font-size: inherit; font-weight: inherit; line-height: inherit; }
+.hero h1 .eyebrow { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif; }
+.hero h1 .slogan {
+  display: block; font-size: clamp(44px, 8vw, 92px); line-height: .98; letter-spacing: -.045em; font-weight: 700; margin: 22px auto 0; max-width: 12ch;
 }
 .hero h1 em {
   font-style: normal; color: var(--accent);
@@ -215,6 +217,7 @@ html:not(.js) .mini-tree { display: none; }
 .faq summary::after { content: "+"; position: absolute; right: 4px; top: 18px; font-size: 26px; font-weight: 300; color: var(--dim); transition: rotate .3s var(--ease); }
 .faq details[open] summary::after { rotate: 45deg; }
 .faq details p { color: var(--dim); padding: 0 0 22px; max-width: 70ch; }
+.faq details p a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- footer ---------- */
 footer { margin-top: 140px; border-top: 1px solid var(--line); overflow: hidden; }

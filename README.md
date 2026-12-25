@@ -5,8 +5,8 @@
 <h1 align="center">Legroom</h1>
 
 <p align="center">
-  A free, open-source Mac cleaner and storage manager — a free alternative to CleanMyMac.<br>
-  Free up disk space on your Mac: see where it went, clean caches safely and uninstall apps completely. Everything goes to the Trash, never deleted for good.
+  A free, open-source Mac cleaner and app uninstaller, and a free alternative to CleanMyMac.<br>
+  See what's taking up space on your Mac, clear caches safely and uninstall apps completely. Everything goes to the Trash, never deleted for good.
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 
 ## Why
 
-Most Mac "cleaners" are subscriptions wrapped in scare tactics: red warnings, a "junk" score, a big button that deletes things you never looked at. Legroom is the opposite:
+Legroom answers a simple question: what's taking up space on my Mac, and what can I safely remove? No red warnings, no "junk" score, no big button that deletes things you never looked at:
 
 - **Nothing runs on its own.** Every scan starts when you ask for it.
 - **Nothing is deleted permanently.** Every removal goes to the Trash, so you can put it back. Legroom never empties the Trash.
@@ -38,7 +38,7 @@ Most Mac "cleaners" are subscriptions wrapped in scare tactics: red warnings, a 
 
 ## A free alternative to CleanMyMac
 
-Looking for a free alternative to CleanMyMac? Legroom brings a disk map, safe cleanup, complete app uninstall, duplicates and large-file finding together in one free, open-source app — no subscription, no account, no telemetry. CleanMyMac is a paid app from MacPaw sold with subscription plans ([MacPaw store](https://macpaw.com/store/cleanmymac), checked December 2026). Legroom focuses on disk space; it is not an antivirus.
+Looking for a free alternative to CleanMyMac? Legroom brings a disk map, safe cleanup, complete app uninstall, duplicates and large-file finding together in one free, open-source app — no subscription, no account, no telemetry. CleanMyMac is a paid app from MacPaw, sold as a subscription or a one-time purchase ([MacPaw store](https://macpaw.com/store/cleanmymac), checked December 2026). Legroom focuses on disk space; it is not an antivirus.
 
 Em português: o Legroom é um **limpador de Mac grátis e open source, uma alternativa gratuita ao CleanMyMac**, para liberar espaço no Mac, limpar caches e desinstalar apps por completo, com o app e o [site](https://rafabitt.com.br/legroom/pt/) em português do Brasil.
 
