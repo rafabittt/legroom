@@ -14,7 +14,7 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "docs")
-SITE = "https://rafabittt.github.io/legroom/"
+SITE = "https://rafabitt.com.br/legroom/"
 REPO = "https://github.com/rafabittt/legroom"
 LATEST = REPO + "/releases/latest"
 VERSION = "1.0.14"   # fallback; the page reads the latest release from the GitHub API
@@ -84,7 +84,7 @@ EN = dict(
          ("Why isn't it on the Mac App Store?", "The App Store requires the sandbox, which makes a full disk scan, the process list and complete uninstalls impossible.")],
     o_h="Free, and the code is open", o_p="MIT-licensed. Read it, report a problem or help build it.",
     o_cta="Download for Mac", o_cta2="See the code on GitHub",
-    foot_made='Developed in Brazil by <a href="https://github.com/rafabittt">Rafael Bittencourt (@rafabittt)</a>.', foot_links=[("GitHub", REPO), ("Releases", REPO + "/releases"), ("Issues", REPO + "/issues"), ("License", REPO + "/blob/main/LICENSE"), ("More free apps", "https://rafabittt.github.io/")],
+    foot_made='Developed in Brazil by <a href="https://github.com/rafabittt">Rafael Bittencourt (@rafabittt)</a>.', foot_links=[("GitHub", REPO), ("Releases", REPO + "/releases"), ("Issues", REPO + "/issues"), ("License", REPO + "/blob/main/LICENSE"), ("More free apps", "https://rafabitt.com.br/")],
 )
 
 PT = dict(
@@ -138,7 +138,7 @@ PT = dict(
          ("Por que não está na Mac App Store?", "A App Store exige sandbox, o que impede ler o disco inteiro, listar processos e desinstalar apps por completo.")],
     o_h="Grátis, com o código aberto", o_p="Licença MIT. Leia, avise de um problema ou ajude a construir.",
     o_cta="Baixar para Mac", o_cta2="Ver o código no GitHub",
-    foot_made='Desenvolvido no Brasil por <a href="https://github.com/rafabittt">Rafael Bittencourt (@rafabittt)</a>.', foot_links=[("GitHub", REPO), ("Versões", REPO + "/releases"), ("Issues", REPO + "/issues"), ("Licença", REPO + "/blob/main/LICENSE"), ("Mais apps grátis", "https://rafabittt.github.io/")],
+    foot_made='Desenvolvido no Brasil por <a href="https://github.com/rafabittt">Rafael Bittencourt (@rafabittt)</a>.', foot_links=[("GitHub", REPO), ("Versões", REPO + "/releases"), ("Issues", REPO + "/issues"), ("Licença", REPO + "/blob/main/LICENSE"), ("Mais apps grátis", "https://rafabitt.com.br/")],
 )
 
 
