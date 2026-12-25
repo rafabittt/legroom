@@ -4,7 +4,10 @@ import Testing
 /// A folder may match two cleanup rules, or sit inside another folder that is also listed.
 /// It must still be offered, counted and moved only once.
 @Suite("Cleanup lists each folder once")
-struct CleanupTests {
+final class CleanupTests {
+    /// Kept for the whole test: nodes don't hold their parents, and without them a path is just a name.
+    private var root: FileNode?
+
     /// The app's rules (the test bundle has no resources, so read them from the source tree).
     private static let rules: [CleanupRule] = {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
@@ -32,6 +35,7 @@ struct CleanupTests {
 
     private func groups(in home: URL) throws -> [CleanupGroup] {
         let root = try FTSScanner(root: home, token: CancelToken(), onProgress: { _ in }).run()
+        self.root = root
         return [root].cleanupGroups(rules: Self.rules, home: home.path, running: [])
     }
 
@@ -55,12 +59,21 @@ struct CleanupTests {
         #expect(paths(try groups(in: home), "dev-caches", in: home) == [".cache", ".npm/_cacache"])
     }
 
+    @Test("Listing a cache once doesn't change when it comes checked: 7 days in Library/Caches, 30 elsewhere")
+    func agesStayTheSame() throws {
+        let home = try makeHome(["Library/Caches/pip", ".npm/_cacache"], days: 10)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let found = try groups(in: home)
+        let checked = Set(found.flatMap { $0.suggested.keys })
+        #expect(Set(found.flatMap(\.items).filter { checked.contains($0.id) }.map(\.name)) == ["pip"])
+    }
+
     @Test("The totals are what is on disk")
     func totalsMatchTheDisk() throws {
         let home = try makeHome([".cache/uv", "Library/Caches/pip", "Library/Caches/Some App"])
         defer { try? FileManager.default.removeItem(at: home) }
-        let root = try FTSScanner(root: home, token: CancelToken(), onProgress: { _ in }).run()
-        let found = [root].cleanupGroups(rules: Self.rules, home: home.path, running: [])
+        let found = try groups(in: home)
+        let root = try #require(root)
         #expect(root.allocatedSize > 0)
         #expect(found.reduce(0) { $0 + $1.total } == root.allocatedSize)
         // all of it is old enough to be checked by default
@@ -76,6 +89,7 @@ struct CleanupTests {
         let checked = Set(found.flatMap { $0.suggested.keys })
         let selected = found.flatMap(\.items).filter { checked.contains($0.id) }.map(\.url)
         #expect(!selected.isEmpty)
+        #expect(selected.allSatisfy { $0.path.hasPrefix(home.path + "/") })
         for url in selected {
             let refusal = TrashGuard.refusal(for: url, wasLink: false, home: home.path)
             #expect(refusal == nil, "\(url.lastPathComponent)")
