@@ -5,6 +5,12 @@
       "comment" : "Shown when Legroom first asks to control Finder",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legroom asks Finder to move system-owned items, such as apps installed by a package, to the Trash. Finder asks for your administrator password; Legroom never sees or stores it."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16,6 +22,12 @@
     "NSHumanReadableCopyright" : {
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "© 2026 Rafael Bittencourt. MIT License."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
